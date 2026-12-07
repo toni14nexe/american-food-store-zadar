@@ -1,41 +1,54 @@
-import Stripe from 'stripe'
 import { defineEventHandler, readBody } from 'h3'
 import appConfig from '~/appConfig.json'
+import { useStripe, SESSION_SOURCE } from '~/server/utils/stripe'
+import { getShipping, linesTotal, parseBuyer, priceCart } from '~/server/utils/order'
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-04-30.basil'
-})
-
+/**
+ * Starts a card payment. The amount is computed here from database prices;
+ * the cart and buyer details travel inside the Stripe session, so the order
+ * can later be created only from a payment Stripe confirms.
+ */
 export default defineEventHandler(async event => {
   const body = await readBody(event)
-  const { amount, description } = body
+  const buyer = parseBuyer(body?.buyer)
+  const shipping = getShipping(body?.shipping)
+  const lines = await priceCart(body?.items)
+  const base = process.env.APP_BASE_URL
 
-  if (!amount || amount < 1) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Iznos mora biti veći od 0'
-    })
-  }
-
-  const session = await stripe.checkout.sessions.create({
+  const session = await useStripe().checkout.sessions.create({
+    mode: 'payment',
     payment_method_types: ['card'],
+    customer_email: buyer.buyerEmail,
+    locale: 'hr',
     line_items: [
-      {
+      ...lines.map(line => ({
+        quantity: line.quantity,
         price_data: {
           currency: 'eur',
+          unit_amount: Math.round(line.price * 100),
           product_data: {
-            name: description || `${appConfig.title} narudžba`,
-            images: [appConfig.useHead.images.favicon180]
-          },
-          unit_amount: Math.round(amount * 100)
-        },
-        quantity: 1
-      }
+            name: line.name,
+            images: line.image ? [line.image] : undefined,
+            metadata: { productId: line.id }
+          }
+        }
+      })),
+      ...(shipping.price > 0
+        ? [{
+            quantity: 1,
+            price_data: {
+              currency: 'eur',
+              unit_amount: Math.round(shipping.price * 100),
+              product_data: { name: `Dostava: ${shipping.label}`, metadata: { shipping: shipping.value } }
+            }
+          }]
+        : [])
     ],
-    mode: 'payment',
-    success_url: `${process.env.APP_BASE_URL}/check-stripe-payment?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.APP_BASE_URL}/kosarica`
+    metadata: { source: SESSION_SOURCE, shipping: shipping.value, ...buyer },
+    payment_intent_data: { description: `${appConfig.title} – ${buyer.buyerFullname}` },
+    success_url: `${base}/check-stripe-payment?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${base}/kosarica`
   })
 
-  return { id: session.id, url: session.url }
+  return { id: session.id, url: session.url, total: linesTotal(lines) + shipping.price }
 })

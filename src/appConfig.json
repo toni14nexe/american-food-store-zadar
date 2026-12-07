@@ -1,7 +1,7 @@
 {
   "title": "American Food Store Zadar",
   "url": "americanstoreszadar.com",
-  "mainColor": "#B8231F",
+  "mainColor": "#4d3125",
   "companyData": {
     "title": "American Food Store Zadar",
     "addressLine1": "Polačišće 2, Zadar",
@@ -15,7 +15,8 @@
     "email": "info@americanstoreszadar.com",
     "bank": "Privredna Banka Zagreb",
     "bankSwiftOrBic": "PBZGHR2X",
-    "IBAN": "HR9523400091111344203"
+    "IBAN": "HR9523400091111344203",
+    "postalCode": "23000"
   },
   "dashboard": {
     "mainParagraph": "American Food Store Zadar mjesto je gdje počinje Vaše putovanje kroz okuse Amerike — autentično, bogato i puno otkrića.",
@@ -48,5 +49,34 @@
     "tikTok": ""
   },
   "copyrightYear": "2025",
-  "googleMapSrc": "https://www.google.com/maps?q=City%20Galleria%20Zadar&hl=hr&z=17&output=embed"
+  "googleMapSrc": "https://www.google.com/maps?q=City%20Galleria%20Zadar&hl=hr&z=17&output=embed",
+  "accentColor": "#B8231F",
+  "seo": {
+    "title": "American Food Store Zadar – američki slatkiši, grickalice i pića",
+    "description": "Trgovina američkih proizvoda u Zadru (City Galleria). Originalni američki slatkiši, grickalice, pića i umaci – kupujte u trgovini ili online uz dostavu BoxNow paketomatima diljem Hrvatske.",
+    "keywords": "American Food Store Zadar, američka trgovina Zadar, američki slatkiši, američke grickalice, američka pića, American snacks Croatia, američka hrana webshop, Dr Pepper Zadar, Reese's Hrvatska"
+  },
+  "googleMapUrl": "https://www.google.com/maps/search/?api=1&query=American+Food+Store+Zadar+City+Galleria",
+  "checkout": {
+    "payments": {
+      "card": "Karticom jednokratno",
+      "cash": "Pouzećem"
+    },
+    "shipping": [
+      {
+        "value": "Osobno preuzimanje",
+        "label": "Osobno preuzimanje",
+        "description": "Besplatno – City Galleria Zadar, 2. kat",
+        "price": 0,
+        "allowsCash": true
+      },
+      {
+        "value": "BoxNow",
+        "label": "BoxNow paketomat",
+        "description": "Dostava u paketomat diljem Hrvatske – 5,00 €",
+        "price": 5,
+        "allowsCash": false
+      }
+    ]
+  }
 }

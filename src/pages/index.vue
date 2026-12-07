@@ -1,274 +1,334 @@
 <script setup lang="ts">
-import backgroundImage from '@/assets/images/background.jpeg'
-import dashboardLeftImage from '@/assets/images/dashboard-left.jpg'
-import dashboardRightImage from '@/assets/images/dashboard-right.jpg'
-import Categories from '~/components/shared/Categories.vue'
+import heroImage from '~/assets/images/background.jpeg'
+import storyImageLeft from '~/assets/images/dashboard-left.jpg'
+import storyImageRight from '~/assets/images/dashboard-right.jpg'
 import appConfig from '~/appConfig.json'
-import { Search } from '@element-plus/icons-vue'
+import type { ProductListResponse } from '~/types/webshop'
 
-useHead({
-  title: 'Naslovnica',
-  meta: [
-    {
-      name: appConfig.title,
-      content: appConfig.useHead.dashboardContent
-    },
-    { property: 'og:title', content: 'Naslovnica' },
-    {
-      property: 'og:description',
-      content: appConfig.useHead.dashboardContent
-    }
-  ]
-})
+const company = appConfig.companyData
+const categoriesStore = useCategoriesStore()
 
-useSeoMeta({
-  description: appConfig.useHead.dashboardContent,
-  ogTitle: `Naslovnica`,
-  ogDescription: appConfig.useHead.dashboardContent,
-  ogImage: appConfig.useHead.images.favicon180,
-  twitterCard: 'summary_large_image',
-  twitterImage: appConfig.useHead.images.favicon180
-})
-
-const route = useRoute()
-const searchValue = ref('')
-
-watch(
-  () => route.path,
-  () => {
-    if (route.name !== 'pretrazivanje') searchValue.value = ''
+const { data: latest, status } = await useFetch<ProductListResponse>(
+  '/api/product',
+  {
+    key: 'home-latest-products',
+    query: { perPage: 8, page: 1, sortBy: 'newest' }
   }
 )
 
-function handleSearch() {
-  if (searchValue.value.trim().length < 3)
-    ElNotification({
-      type: 'warning',
-      message: 'Vrijednost pretraživanja ne smije biti kraća od 3 znaka!',
-      duration: 3000
-    })
-  else if (searchValue.value.trim().length > 100)
-    ElNotification({
-      type: 'warning',
-      message: 'Vrijednost pretraživanja ne smije biti duža od 100 znakova!',
-      duration: 3000
-    })
-  else {
-    navigateTo(`/pretrazivanje?value=${searchValue.value}`)
+const faq = [
+  {
+    label: 'Gdje se nalazi American Food Store Zadar?',
+    content: `Nalazimo se u trgovačkom centru City Galleria u Zadru (stari dio), na 2. katu lijevo – adresa je ${company.addressLine1.replace(', Zadar', '')}, ${company.postalCode} Zadar.`
+  },
+  {
+    label: 'Mogu li američke proizvode naručiti online?',
+    content:
+      'Da. Sve proizvode iz ponude možete naručiti kroz naš webshop. Narudžbu šaljemo putem BoxNow paketomata diljem Hrvatske (5 €), a možete je i besplatno preuzeti osobno u trgovini.'
+  },
+  {
+    label: 'Koji su načini plaćanja?',
+    content:
+      'Online narudžbe plaćate karticom (Visa, Mastercard, Maestro i dr.) putem sigurnog Stripe sustava. Ako odaberete osobno preuzimanje u trgovini, narudžbu možete platiti i pouzećem pri preuzimanju.'
+  },
+  {
+    label: 'Kakve proizvode prodajete?',
+    content:
+      'Prodajemo američke slatkiše, čokoladice, grickalice, pića, umake i druge proizvode poznatih američkih brendova – uključujući artikle koje je teško pronaći u klasičnim trgovinama u Hrvatskoj. Ponudu redovito proširujemo.'
+  },
+  {
+    label: 'Kako vas mogu kontaktirati?',
+    content: `Nazovite nas na ${company.telephone}, pišite na ${company.email} ili nam pošaljite poruku putem kontakt obrasca na stranici Kontakt.`
   }
-}
+]
+
+const features = [
+  {
+    icon: 'i-lucide-badge-check',
+    title: 'Originalni brendovi',
+    description: 'Pažljivo biran asortiman američkih proizvoda.'
+  },
+  {
+    icon: 'i-lucide-map-pin',
+    title: 'Trgovina u Zadru',
+    description: 'City Galleria, 2. kat – svratite i razgledajte.'
+  },
+  {
+    icon: 'i-lucide-package',
+    title: 'BoxNow dostava',
+    description: 'Paketomati diljem Hrvatske za samo 5 €.'
+  },
+  {
+    icon: 'i-lucide-shield-check',
+    title: 'Sigurno plaćanje',
+    description: 'Kartično plaćanje putem Stripe sustava.'
+  }
+]
+
+useSeoMeta({
+  title: appConfig.seo.title,
+  titleTemplate: '%s',
+  description: appConfig.seo.description,
+  ogTitle: appConfig.seo.title,
+  ogDescription: appConfig.seo.description
+})
+
+useHead({ meta: [{ name: 'keywords', content: appConfig.seo.keywords }] })
+
+useSchemaOrg([
+  defineWebPage({ '@type': ['WebPage', 'FAQPage'] }),
+  ...faq.map(item =>
+    defineQuestion({ name: item.label, acceptedAnswerText: item.content })
+  )
+])
 </script>
 
 <template>
-  <div class="page-container mb-24">
-    <ClientOnly>
-      <div
-        class="main-head-container background-image-black"
-        v-motion-slide-left
-        :duration="1000"
-        :delay="300"
-      />
-      <div
-        class="main-head-container background-image"
-        :style="`background-image: url(${backgroundImage})`"
-        v-motion-slide-left
-        :duration="1000"
-        :delay="300"
-      />
-      <div class="head-front-content">
-        <div
-          class="big-title"
-          v-motion-slide-left
-          :duration="1000"
-          :delay="900"
-        >
-          {{ appConfig.title.toUpperCase() }}
-        </div>
-        <p
-          v-motion-slide-bottom
-          :duration="1000"
-          :delay="600"
-          class="on-image-text"
-        >
-          {{ appConfig.dashboard.mainParagraph }}
-        </p>
-        <ElRow
-          justify="center"
-          class="w-100"
-          v-motion-slide-top
-          :duration="1000"
-          :delay="600"
-        >
-          <ElInput
-            v-model="searchValue"
-            placeholder="Pretraži..."
-            size="large"
-            class="search"
-            @keyup.enter="handleSearch"
+  <div>
+    <!-- HERO -->
+    <section class="relative overflow-hidden bg-stripes">
+      <UContainer class="grid max-w-7xl items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-24">
+        <div>
+          <UBadge
+            color="secondary"
+            variant="subtle"
+            size="lg"
+            class="mb-6 rounded-full"
+            icon="i-lucide-star"
           >
-            <template #suffix>
-              <ElIcon :size="18" @click="handleSearch" class="cursor-pointer">
-                <Search />
-              </ElIcon>
-            </template>
-          </ElInput>
-        </ElRow>
-      </div>
-    </ClientOnly>
+            Američka trgovina u Zadru
+          </UBadge>
+          <h1 class="text-4xl leading-[1.05] font-semibold text-highlighted sm:text-5xl lg:text-6xl">
+            Okusi Amerike,<br />
+            <span class="text-secondary italic">u srcu Zadra.</span>
+          </h1>
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-toned">
+            {{ appConfig.dashboard.mainParagraph }} Kultne grickalice, slatkiši i
+            pića – u trgovini u City Galleriji ili online uz dostavu BoxNow
+            paketomatima.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <UButton
+              to="/webshop"
+              size="xl"
+              trailing-icon="i-lucide-arrow-right"
+              class="rounded-full px-6"
+            >
+              Istraži trgovinu
+            </UButton>
+            <UButton
+              to="/kontakt"
+              size="xl"
+              color="neutral"
+              variant="outline"
+              icon="i-lucide-map-pin"
+              class="rounded-full bg-white px-6"
+            >
+              Kako do nas
+            </UButton>
+          </div>
+          <div class="mt-8 max-w-xl">
+            <ShopSearchForm size="lg" />
+          </div>
+        </div>
 
-    <Categories />
+        <div class="relative">
+          <div class="overflow-hidden rounded-[2rem] shadow-2xl ring-8 ring-white">
+            <img
+              :src="heroImage"
+              alt="Američki slatkiši, grickalice i pića iz ponude American Food Store Zadar"
+              width="1536"
+              height="1024"
+              fetchpriority="high"
+              class="aspect-[4/3] w-full object-cover"
+            />
+          </div>
+          <div
+            class="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white p-3 pe-5 shadow-xl ring ring-default sm:-left-6"
+          >
+            <span class="flex size-11 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
+              <UIcon name="i-lucide-truck" class="size-6" />
+            </span>
+            <span class="text-sm leading-tight">
+              <strong class="block text-highlighted">Dostava 5 €</strong>
+              <span class="text-muted">BoxNow paketomati</span>
+            </span>
+          </div>
+          <div
+            class="absolute -top-4 right-4 hidden items-center gap-2 rounded-full bg-brand-900 px-4 py-2 text-sm font-semibold text-white shadow-lg sm:flex"
+          >
+            <UIcon name="i-lucide-badge-check" class="size-4 text-americana-300" />
+            Originalni američki brendovi
+          </div>
+        </div>
+      </UContainer>
+    </section>
 
-    <ElRow>
-      <ElCol :xs="1" :sm="4" />
-      <ElCol :xs="22" :sm="7">
-        <h2>{{ appConfig.dashboard.leftSideTitle }}</h2>
-        <p>
-          <b>
-            {{ appConfig.dashboard.leftSideText }}
-          </b>
-        </p>
-        <ClientOnly>
-          <div
-            :style="`background-image: url(${dashboardLeftImage})`"
-            class="image"
+    <!-- FEATURES -->
+    <section aria-label="Prednosti kupnje" class="border-y border-default bg-elevated">
+      <UContainer class="grid max-w-7xl grid-cols-2 gap-6 py-8 lg:grid-cols-4">
+        <div v-for="feature in features" :key="feature.title" class="flex items-start gap-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <UIcon :name="feature.icon" class="size-5" />
+          </span>
+          <div>
+            <h2 class="font-sans text-sm font-bold text-highlighted">{{ feature.title }}</h2>
+            <p class="mt-0.5 text-sm text-muted">{{ feature.description }}</p>
+          </div>
+        </div>
+      </UContainer>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section v-if="categoriesStore.categories.length" class="py-16 sm:py-20">
+      <UContainer class="max-w-7xl">
+        <div class="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold tracking-widest text-secondary uppercase">Kategorije</p>
+            <h2 class="mt-2 text-3xl font-semibold text-highlighted sm:text-4xl">
+              Što vam se danas jede?
+            </h2>
+          </div>
+          <UButton to="/webshop" variant="link" trailing-icon="i-lucide-arrow-right" class="hidden sm:flex">
+            Sve kategorije
+          </UButton>
+        </div>
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+          <ShopCategoryCard
+            v-for="category in categoriesStore.categories"
+            :key="category.id"
+            :category="category"
           />
-        </ClientOnly>
-      </ElCol>
-      <ElCol :span="1" class="hidden-sm-and-up" />
-      <ElCol :xs="1" :sm="1" />
-      <ElCol :xs="22" :sm="7">
-        <ClientOnly>
-          <div
-            :style="`background-image: url(${dashboardRightImage})`"
-            class="image hidden-sm-and-down"
+        </div>
+      </UContainer>
+    </section>
+
+    <!-- LATEST PRODUCTS -->
+    <section class="bg-muted/60 py-16 sm:py-20">
+      <UContainer class="max-w-7xl">
+        <div class="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold tracking-widest text-secondary uppercase">Novo u ponudi</p>
+            <h2 class="mt-2 text-3xl font-semibold text-highlighted sm:text-4xl">
+              Najnoviji američki proizvodi
+            </h2>
+          </div>
+          <UButton to="/webshop" variant="link" trailing-icon="i-lucide-arrow-right" class="hidden sm:flex">
+            Svi proizvodi
+          </UButton>
+        </div>
+        <ShopProductGrid
+          :products="latest?.products ?? []"
+          :loading="status === 'pending'"
+        />
+        <div class="mt-8 text-center sm:hidden">
+          <UButton to="/webshop" size="lg" class="rounded-full" trailing-icon="i-lucide-arrow-right">
+            Svi proizvodi
+          </UButton>
+        </div>
+      </UContainer>
+    </section>
+
+    <!-- STORY -->
+    <section class="py-16 sm:py-24">
+      <UContainer class="grid max-w-7xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div class="grid grid-cols-2 gap-4">
+          <img
+            :src="storyImageLeft"
+            alt="Police s američkim proizvodima u trgovini"
+            width="600"
+            height="800"
+            loading="lazy"
+            class="aspect-[3/4] w-full rounded-3xl object-cover shadow-lg"
           />
-        </ClientOnly>
-        <h2>{{ appConfig.dashboard.rightSideTitle }}</h2>
-        <p>
-          <b>
-            {{ appConfig.dashboard.rightSideText }}
-          </b>
-        </p>
-        <ClientOnly>
-          <div
-            :style="`background-image: url(${dashboardRightImage})`"
-            class="image hidden-md-and-up"
+          <img
+            :src="storyImageRight"
+            alt="Američke grickalice i slatkiši"
+            width="600"
+            height="800"
+            loading="lazy"
+            class="mt-10 aspect-[3/4] w-full rounded-3xl object-cover shadow-lg"
           />
-        </ClientOnly>
-      </ElCol>
-    </ElRow>
+        </div>
+        <div class="space-y-8">
+          <div>
+            <p class="text-sm font-bold tracking-widest text-secondary uppercase">O nama</p>
+            <h2 class="mt-2 text-3xl font-semibold text-highlighted sm:text-4xl">
+              {{ appConfig.dashboard.leftSideTitle }}
+            </h2>
+            <p class="mt-4 leading-relaxed text-toned">
+              {{ appConfig.dashboard.leftSideText }}
+            </p>
+          </div>
+          <div>
+            <h3 class="text-2xl font-semibold text-highlighted">
+              {{ appConfig.dashboard.rightSideTitle }}
+            </h3>
+            <p class="mt-3 leading-relaxed text-toned">
+              {{ appConfig.dashboard.rightSideText }}
+            </p>
+          </div>
+          <UButton to="/o-nama" color="neutral" variant="outline" class="rounded-full bg-white" trailing-icon="i-lucide-arrow-right">
+            Saznajte više o nama
+          </UButton>
+        </div>
+      </UContainer>
+    </section>
+
+    <!-- VISIT + FAQ -->
+    <section class="bg-brand-900 py-16 text-brand-100 sm:py-24">
+      <UContainer class="grid max-w-7xl gap-12 lg:grid-cols-2">
+        <div>
+          <p class="text-sm font-bold tracking-widest text-americana-300 uppercase">Posjetite nas</p>
+          <h2 class="mt-2 text-3xl font-semibold text-white sm:text-4xl">
+            Trgovina u City Galleriji
+          </h2>
+          <p class="mt-4 max-w-lg leading-relaxed">
+            Svratite u našu trgovinu na 2. katu City Galleria shopping centra i
+            otkrijte cijelu ponudu uživo.
+          </p>
+          <ul class="mt-6 space-y-3">
+            <li class="flex gap-3">
+              <UIcon name="i-lucide-map-pin" class="mt-0.5 size-5 shrink-0 text-americana-300" />
+              <span>
+                {{ company.addressLine1 }} – {{ company.addressLine2 }},
+                {{ company.addressLine3 }}
+              </span>
+            </li>
+            <li class="flex gap-3">
+              <UIcon name="i-lucide-phone" class="mt-0.5 size-5 shrink-0 text-americana-300" />
+              <a :href="`tel:${company.telephone.replace(/\s/g, '')}`" class="hover:text-white">
+                {{ company.telephone }}
+              </a>
+            </li>
+            <li class="flex gap-3">
+              <UIcon name="i-lucide-mail" class="mt-0.5 size-5 shrink-0 text-americana-300" />
+              <a :href="`mailto:${company.email}`" class="hover:text-white">{{ company.email }}</a>
+            </li>
+          </ul>
+          <div class="mt-8 overflow-hidden rounded-3xl ring-4 ring-white/10">
+            <AppMapEmbed dark />
+          </div>
+        </div>
+
+        <div>
+          <p class="text-sm font-bold tracking-widest text-americana-300 uppercase">Česta pitanja</p>
+          <h2 class="mt-2 mb-6 text-3xl font-semibold text-white sm:text-4xl">
+            Sve što vas zanima
+          </h2>
+          <UAccordion
+            :items="faq"
+            type="multiple"
+            :default-value="['0']"
+            :ui="{
+              item: 'border-white/15',
+              trigger: 'text-base font-semibold text-white py-4',
+              trailingIcon: 'text-americana-300',
+              body: 'text-brand-100 leading-relaxed'
+            }"
+          />
+        </div>
+      </UContainer>
+    </section>
   </div>
 </template>
-
-<style lang="css" scoped>
-.main-head-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100dvh;
-  z-index: 1;
-  margin-top: -90px;
-}
-.background-image-black {
-  background-color: black;
-}
-.background-image {
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  opacity: 0.35 !important;
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-.head-front-content {
-  height: 100dvh;
-  position: relative;
-  z-index: 2;
-  padding-top: 50px;
-}
-.on-image-text {
-  color: white;
-  font-weight: 600;
-  text-align: center;
-  width: 100%;
-  padding: 0 20px;
-}
-.search {
-  margin-top: 24px;
-  margin-bottom: 24px;
-  width: 350px;
-  height: 50px;
-  font-family: 'Inclusive Sans';
-  font-size: 18px;
-  border-radius: 4px;
-}
-.big-title {
-  margin-top: 70px;
-  font-size: 80px;
-  color: white;
-  text-align: center;
-  padding: 0 20px;
-}
-.image {
-  height: 500px;
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-  will-change: transform;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  margin: 24px 0;
-  border-radius: 8px;
-}
-h2 {
-  color: black;
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-p {
-  font-weight: 300;
-  letter-spacing: 0.75px;
-  color: #737373;
-}
-
-@media only screen and (max-width: 991px) {
-  h1 {
-    font-size: 24px;
-  }
-  p {
-    font-size: 14px;
-  }
-  .on-image-text {
-    font-size: 24px;
-  }
-}
-@media only screen and (max-width: 768px) {
-  .main-head-container {
-    margin-top: -60px;
-  }
-  h2 {
-    font-size: 24px;
-  }
-  .image {
-    height: 300px;
-  }
-  .search {
-    width: 260px;
-  }
-  .big-title {
-    margin-top: 24px;
-    font-size: 34px;
-  }
-  .waves-image {
-    width: 100%;
-  }
-  .on-image-text {
-    font-size: 18px;
-  }
-}
-</style>

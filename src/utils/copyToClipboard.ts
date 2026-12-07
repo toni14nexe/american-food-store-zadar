@@ -1,9 +1,9 @@
-export function copyToClipboard(text: string, showNotification?: boolean) {
-  navigator.clipboard.writeText(text)
+export async function copyToClipboard(text: string, showNotification?: boolean) {
+  await navigator.clipboard.writeText(text)
   if (showNotification)
-    ElNotification({
-      type: 'success',
-      message: 'Uspješno kopirano!',
-      duration: 3000
+    useToast().add({
+      title: 'Uspješno kopirano!',
+      color: 'success',
+      icon: 'i-lucide-check'
     })
 }

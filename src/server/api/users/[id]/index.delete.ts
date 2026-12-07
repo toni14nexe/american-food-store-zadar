@@ -1,19 +1,14 @@
-import { createError, defineEventHandler } from 'h3'
+import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { prisma } from '~/server/utils/prisma'
+import { requireAuthUser } from '~/server/utils/auth'
 
+// Admin only (see the auth middleware). Soft delete.
 export default defineEventHandler(async event => {
-  const { params } = event.context
-  if (!params || !params.id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'ID parameter is required'
-    })
-  }
+  const id = getRouterParam(event, 'id')
+  if (!id) throw createError({ statusCode: 400, message: 'ID parameter is required' })
+  if (id === requireAuthUser(event).userId)
+    throw createError({ statusCode: 400, message: 'You cannot delete your own account' })
 
-  await prisma.user.update({
-    where: { id: params.id },
-    data: { deletedAt: new Date() }
-  })
-
+  await prisma.user.update({ where: { id }, data: { deletedAt: new Date() } })
   return { message: 'User deleted successfully' }
 })

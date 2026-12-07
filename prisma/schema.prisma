@@ -26,6 +26,20 @@ model User {
   verificationToken String?
   firstLogin        DateTime?
   lastLogin         DateTime?
+
+  // American Club
+  birthday            DateTime? @db.Date
+  marketingConsent    Boolean   @default(false)
+  notificationsSeenAt DateTime?
+  lastBirthdayBonus   Int? // year the birthday gift was last granted
+
+  pointEntries        PointEntry[]   @relation("PointOwner")
+  pointEntriesCreated PointEntry[]   @relation("PointAuthor")
+  receipts            Receipt[]      @relation("ReceiptOwner")
+  receiptsReviewed    Receipt[]      @relation("ReceiptReviewer")
+  coupons             Coupon[]       @relation("CouponOwner")
+  couponsRedeemed     Coupon[]       @relation("CouponRedeemer")
+  notifications       Notification[] @relation("NotificationTarget")
 }
 
 model ProductCategory {
@@ -77,4 +91,142 @@ model Order {
   shipping      String
   createdAt     DateTime  @default(now())
   deletedAt     DateTime?
+}
+
+// ---------------------------------------------------------------------------
+// American Club (loyalty)
+// ---------------------------------------------------------------------------
+
+/// Single-row configuration of the loyalty programme.
+model ClubSettings {
+  id                Int      @id @default(1)
+  signupBonus       Int      @default(100)
+  pointsPerEuro     Int      @default(10)
+  pointsValidMonths Int      @default(12)
+  birthdayBonus     Int      @default(100)
+  couponValidDays   Int      @default(30)
+  receiptMaxAgeDays Int      @default(14)
+  updatedAt         DateTime @updatedAt
+}
+
+/// Points ledger. Positive entries are awards that expire; `remaining` is the
+/// part not yet spent (spending takes the oldest awards first). Negative
+/// entries record redemptions, expiries and manual deductions.
+model PointEntry {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation("PointOwner", fields: [userId], references: [id])
+  points      Int
+  remaining   Int       @default(0)
+  type        String // signup | receipt | birthday | manual | redeem | expire
+  description String
+  expiresAt   DateTime?
+  receiptId   String?
+  receipt     Receipt?  @relation(fields: [receiptId], references: [id])
+  couponId    String?
+  coupon      Coupon?   @relation(fields: [couponId], references: [id])
+  createdById String?
+  createdBy   User?     @relation("PointAuthor", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, expiresAt])
+}
+
+/// A fiscal receipt uploaded by a member, reviewed by an admin.
+model Receipt {
+  id           String       @id @default(cuid())
+  userId       String
+  user         User         @relation("ReceiptOwner", fields: [userId], references: [id])
+  image        String
+  fiscalCode   String?      @unique // JIR or ZKI read from the fiscal QR code
+  amount       Decimal?     @db.Decimal(10, 2)
+  purchasedAt  DateTime?
+  status       String       @default("pending") // pending | approved | rejected
+  points       Int?
+  note         String?
+  reviewedById String?
+  reviewedBy   User?        @relation("ReceiptReviewer", fields: [reviewedById], references: [id])
+  reviewedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  pointEntries PointEntry[]
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Reward {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  image         String?
+  points        Int
+  active        Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  availableFrom DateTime?
+  availableTo   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+  coupons       Coupon[]
+}
+
+/// A one-time coupon for a reward. Points are reserved while it is active and
+/// deducted when staff confirm it at the till.
+model Coupon {
+  id           String       @id @default(cuid())
+  code         String       @unique
+  userId       String
+  user         User         @relation("CouponOwner", fields: [userId], references: [id])
+  rewardId     String
+  reward       Reward       @relation(fields: [rewardId], references: [id])
+  title        String
+  points       Int
+  status       String       @default("active") // active | redeemed | cancelled
+  expiresAt    DateTime
+  redeemedAt   DateTime?
+  redeemedById String?
+  redeemedBy   User?        @relation("CouponRedeemer", fields: [redeemedById], references: [id])
+  createdAt    DateTime     @default(now())
+  pointEntries PointEntry[]
+
+  @@index([userId, status])
+  @@index([status, redeemedAt])
+}
+
+/// Time-limited promotions. `multiplier` and `bonus` change the points a
+/// receipt earns; `info` is shown to members only (member discounts, news).
+model Promotion {
+  id          String    @id @default(cuid())
+  title       String
+  description String?
+  image       String?
+  kind        String // multiplier | bonus | info
+  multiplier  Float?
+  bonusPoints Int?
+  minAmount   Decimal?  @db.Decimal(10, 2)
+  weekdays    Int[] // 0 = Sunday … 6 = Saturday; empty = every day
+  startTime   String? // "HH:mm", Zagreb time
+  endTime     String?
+  startsAt    DateTime
+  endsAt      DateTime
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  @@index([startsAt, endsAt])
+}
+
+/// In-app notification; `userId` null means it is for all members.
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  link      String?
+  userId    String?
+  user      User?    @relation("NotificationTarget", fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

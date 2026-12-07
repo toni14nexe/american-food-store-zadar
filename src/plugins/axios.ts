@@ -1,81 +1,77 @@
 import axios from 'axios'
-import { defineNuxtPlugin } from '#app'
-import { useRuntimeConfig } from '#app'
-import { ElNotification } from 'element-plus'
 
 export default defineNuxtPlugin(nuxtApp => {
   const config = useRuntimeConfig()
-  const baseURL = config.public.axiosApiBaseUrl
   const userStore = useUserStore()
-  const route = useRoute()
 
   const apiClient = axios.create({
-    baseURL: baseURL,
-    headers: {
-      'Content-Type': 'application/json'
-    }
+    baseURL: config.public.axiosApiBaseUrl || '/api',
+    headers: { 'Content-Type': 'application/json' }
   })
 
-  // Add a request interceptor
-  apiClient.interceptors.request.use(
-    config => {
-      const token = useCookie('bearer_token').value
-      if (token) config.headers.authorization = `Bearer ${token}`
-      return config
-    },
-    error => {
-      return Promise.reject(error)
-    }
-  )
+  apiClient.interceptors.request.use(request => {
+    if (userStore.token)
+      request.headers.authorization = `Bearer ${userStore.token}`
+    return request
+  })
 
-  // Add a response interceptor
+  function showErrorToast(description: string, status?: number) {
+    if (!import.meta.client) return
+    nuxtApp.runWithContext(() =>
+      useToast().add({
+        title: status ? `Greška ${status}` : 'Greška',
+        description,
+        color: 'error',
+        icon: 'i-lucide-circle-alert'
+      })
+    )
+  }
+
+  // These endpoints answer with messages written for the visitor.
+  const CUSTOMER_FACING = ['/order', '/checkout', '/contact/email', '/club/']
+
   apiClient.interceptors.response.use(
-    response => {
-      return response
-    },
+    response => response,
     error => {
-      const status = error.response ? error.response.status : null
+      const status: number | undefined = error.response?.status
+      const message: string | undefined = error.response?.data?.message
+
+      const customerFacing =
+        !!message && CUSTOMER_FACING.some(path => error.config?.url?.startsWith(path))
+
+      if (customerFacing && status && [400, 402, 404, 409, 429].includes(status)) {
+        showErrorToast(message!, status)
+        return Promise.reject(error)
+      }
+
       switch (status) {
         case 400:
-          showErrorToast(
-            'Neispravan zahtjev: provjerite svoj unos i pokušajte ponovno.',
-            status
-          )
+          showErrorToast('Neispravan zahtjev: provjerite svoj unos i pokušajte ponovno.', status)
           break
         case 401:
-          if (error.response.data.message === 'Invalid email or password')
+        case 403:
+          if (message === 'Invalid email or password')
             showErrorToast('Netočni podaci za prijavu.', status)
-          else
+          else if (message === 'Account is not verified yet') break
+          else {
             showErrorToast(
-              'Neovlašteni pristup: prijavite se za pristup.',
+              'Sesija je istekla ili nemate ovlasti. Prijavite se ponovno.',
               status
             )
-          userStore.logout()
-          if (route.name !== 'login')
-            setTimeout(() => (window.location.href = '/'), 3000)
-          break
-        case 403:
-          if (error.response.data.message === 'Account is not verified yet')
-            break
-          showErrorToast(
-            'Zabranjeno: nemate dozvolu za izvođenje ove radnje.',
-            status
-          )
-          userStore.logout()
-          if (route.name !== 'login')
-            setTimeout(() => (window.location.href = '/'), 3000)
+            userStore.logout()
+            if (import.meta.client && location.pathname.startsWith('/backoffice'))
+              nuxtApp.runWithContext(() => navigateTo('/backoffice/prijava'))
+            else if (import.meta.client && location.pathname.startsWith('/club'))
+              nuxtApp.runWithContext(() =>
+                navigateTo({ path: '/club/prijava', query: { redirect: location.pathname } })
+              )
+          }
           break
         case 404:
-          if (error.response.data.message === 'Invalid forget password email')
-            showErrorToast('Upisali ste nepostojeći email.', status)
-          else
-            showErrorToast(
-              'Nije pronađeno: traženi izvor nije moguće pronaći.',
-              status
-            )
+          showErrorToast('Traženi podatak nije pronađen.', status)
           break
         case 500:
-          showErrorToast('Pogreška poslužitelja: Nešto nije u redu.', status)
+          showErrorToast('Pogreška poslužitelja. Pokušajte ponovno.', status)
           break
         default:
           showErrorToast(
@@ -84,22 +80,10 @@ export default defineNuxtPlugin(nuxtApp => {
           )
       }
 
-      console.error(
-        'API Error:',
-        error.response ? error.response.data : error.message
-      )
+      console.error('API Error:', error.response?.data ?? error.message)
       return Promise.reject(error)
     }
   )
 
-  function showErrorToast(message: string, status: number) {
-    ElNotification({
-      title: `Error ${status || ''}`,
-      message: message,
-      duration: 5000,
-      type: 'error'
-    })
-  }
-
-  nuxtApp.provide('axios', apiClient)
+  return { provide: { axios: apiClient } }
 })

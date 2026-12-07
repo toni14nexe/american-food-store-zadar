@@ -1,133 +1,75 @@
 import { defineEventHandler, getQuery, createError } from 'h3'
 import { prisma } from '~/server/utils/prisma'
 
-async function getAllDescendantCategoryIds(
-  parentId: string
-): Promise<string[]> {
+async function getAllDescendantCategoryIds(parentId: string): Promise<string[]> {
   const children = await prisma.productCategory.findMany({
-    where: { parentId },
+    where: { parentId, deletedAt: null },
     select: { id: true }
   })
-
-  const childIds = children.map(c => c.id)
   const descendantIds = await Promise.all(
-    childIds.map(childId => getAllDescendantCategoryIds(childId))
+    children.map(child => getAllDescendantCategoryIds(child.id))
   )
-
   return [parentId, ...descendantIds.flat()]
 }
 
+const effectivePrice = (product: { price: unknown; discountPrice: unknown }) =>
+  Number(product.discountPrice ?? product.price)
+
 export default defineEventHandler(async event => {
   const query = getQuery(event)
-  const categoryName = String(query.categoryName || '')
-  const perPage = Number(query.perPage) || 10
-  const page = Number(query.page) || 1
+  const categoryName = String(query.categoryName || '').trim()
+  const perPage = Math.min(Math.max(Number(query.perPage) || 10, 1), 100)
+  const page = Math.max(Number(query.page) || 1, 1)
   const skip = (page - 1) * perPage
   const deletedOnly = query.deletedOnly === 'true'
-  const search = query.search || ''
+  const search = String(query.search || '').trim()
   const sortBy = String(query.sortBy || 'newest')
 
-  const orderBy =
-    sortBy === 'newest' ? { createdAt: 'desc' as const } : undefined
-
-  const baseWhere: any = deletedOnly
+  const where: any = deletedOnly
     ? { deletedAt: { not: null } }
     : { deletedAt: null }
 
-  if (search) {
-    baseWhere.name = {
-      contains: search,
-      mode: 'insensitive'
-    }
-  }
+  if (search) where.name = { contains: search, mode: 'insensitive' }
 
-  if (!categoryName) {
-    const prismaQuery: any = {
-      where: baseWhere,
-      skip,
-      take: perPage,
-      include: { productCategory: true }
-    }
-
-    if (orderBy) prismaQuery.orderBy = orderBy
-
-    const [products, total] = await Promise.all([
-      prisma.product.findMany(prismaQuery),
-      prisma.product.count({ where: baseWhere })
-    ])
-
-    if (sortBy === 'lowestPrice') {
-      products.sort((a, b) => {
-        const pa = a.discountPrice ?? a.price
-        const pb = b.discountPrice ?? b.price
-        return Number(pa) - Number(pb)
-      })
-    }
-
-    if (sortBy === 'highestPrice') {
-      products.sort((a, b) => {
-        const pa = a.discountPrice ?? a.price
-        const pb = b.discountPrice ?? b.price
-        return Number(pb) - Number(pa)
-      })
-    }
-
-    return { products, total }
-  }
-
-  const rootCategory = await prisma.productCategory.findFirst({
-    where: {
-      name: {
-        equals: categoryName,
-        mode: 'insensitive'
-      }
-    },
-    select: { id: true }
-  })
-
-  if (!rootCategory) {
-    throw createError({
-      statusCode: 404,
-      message: 'Category does not exist or it is deleted'
+  if (categoryName) {
+    const rootCategory = await prisma.productCategory.findFirst({
+      where: {
+        name: { equals: categoryName, mode: 'insensitive' },
+        deletedAt: null
+      },
+      select: { id: true }
     })
+
+    if (!rootCategory)
+      throw createError({
+        statusCode: 404,
+        message: 'Category does not exist or it is deleted'
+      })
+
+    where.productCategoryId = {
+      in: await getAllDescendantCategoryIds(rootCategory.id)
+    }
   }
 
-  const categoryIds = await getAllDescendantCategoryIds(rootCategory.id)
+  const include = { productCategory: true }
+  const total = await prisma.product.count({ where })
 
-  const whereCondition: any = {
-    ...baseWhere,
-    productCategoryId: { in: categoryIds }
+  // Price sorting must consider the discount price, so it is done in memory
+  // over the whole result set before paginating (catalogue is small).
+  if (sortBy === 'lowestPrice' || sortBy === 'highestPrice') {
+    const all = await prisma.product.findMany({ where, include })
+    const direction = sortBy === 'lowestPrice' ? 1 : -1
+    all.sort((a, b) => (effectivePrice(a) - effectivePrice(b)) * direction)
+    return { products: all.slice(skip, skip + perPage), total }
   }
 
-  const prismaQuery: any = {
-    where: whereCondition,
+  const products = await prisma.product.findMany({
+    where,
+    include,
+    orderBy: { createdAt: 'desc' },
     skip,
-    take: perPage,
-    include: { productCategory: true }
-  }
-
-  if (orderBy) prismaQuery.orderBy = orderBy
-
-  const [products, total] = await Promise.all([
-    prisma.product.findMany(prismaQuery),
-    prisma.product.count({ where: whereCondition })
-  ])
-
-  if (sortBy === 'lowestPrice') {
-    products.sort((a, b) => {
-      const pa = a.discountPrice ?? a.price
-      const pb = b.discountPrice ?? b.price
-      return Number(pa) - Number(pb)
-    })
-  }
-
-  if (sortBy === 'highestPrice') {
-    products.sort((a, b) => {
-      const pa = a.discountPrice ?? a.price
-      const pb = b.discountPrice ?? b.price
-      return Number(pb) - Number(pa)
-    })
-  }
+    take: perPage
+  })
 
   return { products, total }
 })

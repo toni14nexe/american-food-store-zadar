@@ -1,35 +1,75 @@
-<script lang="ts" setup>
-import SearchPage from '~/components/search/SearchPage.vue'
-import appConfig from '~/appConfig.json'
+<script setup lang="ts">
+import type { Product } from '~/types/webshop'
 
+const PER_PAGE = 12
 const route = useRoute()
 
-useHead({
-  title: `Pretraživanje: ${route.query.value}`,
-  meta: [
-    {
-      name: 'description',
-      content: 'Rezultati pretraživanja.'
-    },
-    { property: 'og:title', content: `Pretraživanje ${route.query.value}` },
-    {
-      property: 'og:description',
-      content: 'Rezultati pretraživanja.'
-    }
-  ]
-})
+const term = computed(() => String(route.query.value ?? '').trim())
+const page = computed(() => Math.max(1, Number(route.query.page) || 1))
+const validTerm = computed(() => term.value.length >= 3 && term.value.length <= 100)
+
+const { data, status } = await useFetch<{ products: Product[]; totalProducts: number }>(
+  '/api/search',
+  {
+    key: 'search',
+    query: computed(() => ({ value: term.value, page: page.value, perPage: PER_PAGE })),
+    immediate: validTerm.value,
+    watch: [term, page],
+    default: () => ({ products: [], totalProducts: 0 })
+  }
+)
+
+const total = computed(() => data.value?.totalProducts ?? 0)
 
 useSeoMeta({
-  description: 'Rezultati pretraživanja.',
-  ogTitle: `Pretraživanje: ${route.query.value}`,
-  ogDescription:
-    'Rezultati pretraživanja. Inspirirani ljepotom našeg grada, kroz dizajn prenosimo energiju grada i stvaramo jedinstvene komade koji pričaju priču. Umjetnost koja se nosi, strast koja nas pokreće. Kroz umjetnost istražujemo kako prostor postaje osjećaj. Rijeka nije samo grad — ona je iskustvo koje se pretače u boje, linije i teksture. Kroz vizualni jezik bilježimo ono što se ne može izreći riječima. Naš cilj je očuvati duh Rijeke – grada koji nikad ne gubi svoj identitet, bez obzira na promjene. Kroz naš rad želimo spojiti njezinu industrijsku prošlost, suvremeni puls i neukrotivu slobodu.',
-  ogImage: appConfig.useHead.images.favicon180,
-  twitterCard: 'summary_large_image',
-  twitterImage: appConfig.useHead.images.favicon180
+  title: () => (term.value ? `Pretraživanje: ${term.value}` : 'Pretraživanje'),
+  description: 'Rezultati pretraživanja američkih proizvoda u webshopu American Food Store Zadar.',
+  robots: 'noindex, follow'
 })
 </script>
 
-<template><SearchPage /></template>
+<template>
+  <div>
+    <AppPageHeader
+      eyebrow="Pretraživanje"
+      :title="term ? `„${term}”` : 'Pretraživanje'"
+      :description="
+        validTerm && status !== 'pending'
+          ? `Pronađeno ${total} ${total === 1 ? 'proizvod' : 'proizvoda'}.`
+          : undefined
+      "
+    >
+      <div class="mt-6 max-w-xl">
+        <ShopSearchForm :initial-value="term" />
+      </div>
+    </AppPageHeader>
 
-<style lang="css" scoped></style>
+    <UContainer class="max-w-7xl py-10 sm:py-12">
+      <UEmpty
+        v-if="!validTerm"
+        icon="i-lucide-search"
+        title="Upišite što tražite"
+        description="Pojam za pretraživanje treba imati između 3 i 100 znakova."
+        variant="naked"
+        class="py-16"
+      />
+      <template v-else>
+        <ShopProductGrid
+          :products="data?.products ?? []"
+          :loading="status === 'pending'"
+          empty-title="Nismo pronašli proizvode"
+          :empty-description="`Za pojam „${term}” nema rezultata. Pokušajte s drugim pojmom ili pogledajte cijelu ponudu.`"
+        />
+        <div v-if="total > PER_PAGE" class="mt-10 flex justify-center">
+          <UPagination
+            :page="page"
+            :total="total"
+            :items-per-page="PER_PAGE"
+            :to="(p: number) => ({ query: { ...route.query, page: p > 1 ? p : undefined } })"
+            show-edges
+          />
+        </div>
+      </template>
+    </UContainer>
+  </div>
+</template>

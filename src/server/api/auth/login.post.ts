@@ -1,63 +1,30 @@
 import { defineEventHandler, readBody, createError } from 'h3'
 import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
 import { prisma } from '~/server/utils/prisma'
+import { signAuthToken } from '~/server/utils/auth'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret'
+const invalid = () => createError({ statusCode: 401, message: 'Invalid email or password' })
 
 export default defineEventHandler(async event => {
   const body = await readBody(event)
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+  const password = typeof body?.password === 'string' ? body.password : ''
 
-  const { email, password } = body
-  const checkingEmail = email.trim().toLowerCase()
+  if (!email || !password)
+    throw createError({ statusCode: 400, message: 'Email and password are required' })
 
-  if (!checkingEmail || !password) {
-    throw createError({
-      statusCode: 400,
-      message: 'Email and password are required'
-    })
-  }
-
-  let user = await prisma.user.findUnique({
-    where: { email: checkingEmail }
-  })
-
-  if (!user || !(await bcrypt.compare(password, user.password)))
-    throw createError({ statusCode: 401, message: 'Invalid email or password' })
+  const user = await prisma.user.findUnique({ where: { email } })
+  if (!user || user.deletedAt || !(await bcrypt.compare(password, user.password)))
+    throw invalid()
 
   if (!user.verified)
-    throw createError({
-      statusCode: 403,
-      message: 'Account is not verified yet'
-    })
+    throw createError({ statusCode: 403, message: 'Account is not verified yet' })
 
-  // Create a JWT token
-  const token = jwt.sign(
-    {
-      userId: user.id,
-      role: user.role
-    },
-    JWT_SECRET,
-    { expiresIn: '2h' } // Token expiry time
-  )
+  const now = new Date()
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { lastLogin: now, ...(user.firstLogin ? {} : { firstLogin: now }) }
+  })
 
-  if (user.firstLogin) {
-    user = await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLogin: new Date() }
-    })
-  } else {
-    user = await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        firstLogin: new Date(),
-        lastLogin: new Date()
-      }
-    })
-  }
-
-  return {
-    token,
-    role: user.role
-  }
+  return { token: signAuthToken(user), role: user.role }
 })

@@ -1,299 +1,186 @@
-<template>
-  <div class="mb-50">
-    <ElRow>
-      <h1>Zaštita privatnosti</h1>
-    </ElRow>
-    <ElRow>
-      <h1>GDPR</h1>
-    </ElRow>
-    <ElRow>
-      <p>
-        Osobni podaci su sve informacije koje se odnose na osobu koja se može
-        izravno ili neizravno identificirati putem identifikacije.Osobni podaci
-        su sve informacije koje se odnose na osobu koja se može izravno ili
-        neizravno identificirati putem identifikacije.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Primjeri identifikatora uključuju imena, adrese, identifikacijske
-        brojeve, identifikatore na mreži (uključujući IP adrese), kao i bilo
-        koji jedan ili više čimbenika koji definiraju osobu poput kulturnih,
-        društvenih, genetskih, fizičkih i ekonomskih informacija.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Pojedinci imaju prava nad svojim osobnim podacima, kao što su pravo na
-        brisanje, ograničenje obrade i pravo traženja kopije svih podataka.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Web stranica prikuplja osobne podatke putem kontakt forme, osobno i
-        drugih metoda.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Te podatke koristimo kako bismo vam mogli i dalje pružati odlične
-        usluge, primjerice, prilagodbu poslanih informacija vašim potrebama.Te
-        podatke koristimo kako bismo vam mogli i dalje pružati odlične usluge,
-        primjerice, prilagodbu poslanih informacija vašim potrebama.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Podatke uvijek koristimo pošteno, prikladno i u skladu s našom izjavom o
-        privatnosti.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Prema novim smjernicama, pristanak za prikupljanje i korištenje tih
-        osobnih podataka mora biti specifičan, informativan, nedvosmislen i
-        dobrovoljan. Ako nam korisnici nisu dali svoj pristanak, ne možemo
-        koristiti njihove podatke u marketinške svrhe.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Budite uvjereni da shvaćamo Vašu privatnost i upotrebu bilo kojih
-        podataka iznimno ozbiljno.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>Detaljnije informacije potražite u našoj Izjavi o privatnosti.</p>
-    </ElRow>
-    <ElRow>
-      <h1>Izjava o privatnosti</h1>
-    </ElRow>
-    <ElRow>
-      <p>
-        Vlasnik stranice obvezuje se na zaštitu Vaših osobnih podataka temeljem
-        EU Opće uredbe o zaštiti podataka (GDPR).
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Vlasnik stranice prepoznaje važnost zaštite privatnosti, sigurnosti i
-        zaštite podataka za korisnike naših usluga i svih osoba koje s nama dođu
-        u kontakt, stoga je naš cilj ponuditi zaštitu za sve naše operacije te
-        implementirati dosljedne pravilnike i procedure.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Zaštita Vaše privatnosti vrlo nam je važna. Prikupljene podatke o vama
-        ćemo koristiti samo ako na to pristanete. Garantiramo vama da se svi ovi
-        podaci obrađuju u skladu s trenutnim hrvatskim zakonodavstvom, a naš
-        cilj je pružiti najbolju praksu na internetu, uključujući i ispunjavanje
-        odredbi sadržanih u Zakonu o zaštiti osobnih podataka.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Ova izjava o zaštiti privatnosti informira Vas o našim praksama zaštite
-        i mogućnostima odabira načina prikupljanja i korištenja podataka o vama,
-        uključujući i podatke prikupljene iz vaših internetskih aktivnosti u
-        svrhu informiranja.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Ova se izjava o zaštiti privatnosti odnosi na sve web stranice, domene,
-        usluge, te na sve naše zaposlene.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Molimo Vas da Izjavu o privatnosti – Politiku zaštite osobnih podataka
-        (u daljnjem tekstu Izjavu) povremeno provjerite s obzirom na moguće
-        izmjene koje će biti prikazane na stranici.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Svrha prikupljanja osobnih podataka</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Osobne podatke prikupljamo prije svega radi osiguravanja pružanja
-        tražene usluge i što učinkovitijeg odgovora na Vaš upit.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Podaci pokriveni sustavom Izjave</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Ime i Prezime, Datum rođenja, Adresa stanovanja, Email, Broj telefona
-        i/ili faksa, ostali podaci koje razmijenite s nama, a želite da ostanu
-        tajni.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Kako štitimo vaše osobne podatke</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        – Preuzimamo odgovarajuće mjere u vezi sa sigurnošću osjetljivih
-        podataka o Vama.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        – Nikad nećemo pohranjivati vaše osobne podatke u našim sustavima duže
-        nego što je potrebno za postizanje cilja održavanja ovih podataka.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        – Ako nas obavijestite da su podaci o vama netočni ili neažurni, odmah
-        ćemo ih ažurirati.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>– Imate pravo tražiti kopiju Vaših pohranjenih osobnih podataka.</p>
-    </ElRow>
-    <ElRow>
-      <h3>Vrijeme trajanja Izjave</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        U trenutku dostavljanja Vaših podataka, Vi pristajete na kontakt s nama
-        te nam time dajete za pravo obrađivati Vaše osobne podatke sukladno
-        naznačenoj svrsi.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>Zaštita privatnosti Vaših podataka je trajna.</p>
-    </ElRow>
-    <ElRow>
-      <h3>Sadržaj Izjave</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Vaše osobne podatke prikupljamo i obrađujemo u skladu s odredbama Opće
-        uredbe o zaštiti podataka, EC 2019/679. Prikupljene podatke ćemo čuvati
-        na primjeren način i osigurati njihovu povjerljivost.Vaše osobne podatke
-        prikupljamo i obrađujemo u skladu s odredbama Opće uredbe o zaštiti
-        podataka, EC 2019/679. Prikupljene podatke ćemo čuvati na primjeren
-        način i osigurati njihovu povjerljivost.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Prikupljene podatke nećemo prosljeđivati trećim osobama bez Vašeg
-        izričitog dopuštenja.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Prikupljamo samo one osobne podatke koji su nam dobrovoljno dostavljeni.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Ne zahtijevamo od Vas da nam pošaljete te podatke kako bismo vam
-        omogućili pristup na svoje stranice i ne tražimo da otkrijete više
-        podataka no što je doista potrebno za sudjelovanje u nekoj aktivnosti na
-        našim stranicama.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Vlasnik stranice ne odgovara za slučajnu pogrešku ili pogrešku zbog više
-        sile ili drugih objektivnih okolnosti kojima se uzrokuje slučajno
-        kršenje zajamčene zaštite vaših podataka, ali jamči da će pogreška biti
-        otklonjena, ako je to moguće, čim prije.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Ne prodajemo, ne prenosimo i ne otkrivamo osobne podatke koje prikupimo
-        nikome izvan zaposlenog kruga ljudi bez Vaše dozvole.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Tajnost podataka</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Želimo jasno reći da prilikom posjeta ovim stranicama Vaši osobni podaci
-        ostaju tajni, osim ako ih ne želite dobrovoljno otkriti drugim stranama.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Kontrola</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Osoba ima pravo uvida u zbirku osobnih podataka, zahtijevati pristup
-        svojim osobnim podacima i mijenjati ih, pravo na popravak, zaborav,
-        ograničenje obrade, prigovor i prijenos podataka te u svakom trenutku
-        smije otkazati odobrenje za uporabu osobnih podataka, zahtijevati
-        promjenu podataka ili brisanje iz baze podataka.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        To možete učiniti tako da pošaljete zahtjev pisanim putem ili osobno,
-        dolaskom na našu adresu.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Upotreba kolačića (Cookies)</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Kako bismo olakšali pregledavanje naših internetskih stranica, naši
-        poslužitelji globalne mreže mogu koristiti kolačiće. Radi se o jako
-        malim tekstualnim datotekama koje poslužitelj postavlja na računalo
-        korisnika u svrhu praćenja odabira pojedinih jezičnih varijanti naših
-        stranica, kao i prilikom ulaska na dijelove stranica koje zahtijevaju
-        unos korisničkog imena i lozinke. Kolačići se ne mogu koristiti za
-        pokretanje programa ili postavljanje virusa na Vaše računalo. Kolačići
-        koje naš internetski poslužitelj postavlja brišu se automatski s Vašeg
-        računala na kraju sesije, odnosno onog trenutka kada napustite naše
-        stranice. Pregled naših stranica moguć je i bez uporabe kolačića, ako je
-        vaš internetski preglednik tako postavljen.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Poruka elektroničkom poštom</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Kada nam šaljete elektroničku poštu (e-poštu) s osobnim podacima po
-        kojima Vas je moguće identificirati, bilo putem e-pošte s pitanjem ili
-        komentarom, ili obrascem koji nam dostavljate elektroničkom poštom, mi
-        te podatke koristimo u svrhu ispunjenja Vaših zahtjeva.
-      </p>
-    </ElRow>
-    <ElRow>
-      <h3>Poveznice</h3>
-    </ElRow>
-    <ElRow>
-      <p>
-        Činimo sve što je u našoj moći kako bismo osigurali da sva
-        preusmjeravanja s naših internetskih stranica upućuju na internetske
-        stranice koje ne sadrže ilegalan i/ili štetan sadržaj. Međutim, stranice
-        i adrese na mreži brzo se mijenjaju i ne možemo uvijek jamčiti za
-        sadržaj svake adrese na koju vas usmjerimo.
-      </p>
-    </ElRow>
-    <ElRow>
-      <p>
-        Ako imate bilo kakva pitanja ili dvojbe u vezi s našom Izjavom, ili u
-        vezi sa svojim iskustvima s ovom internetskom adresom, molimo vas da nam
-        se javite.
-      </p>
-    </ElRow>
-  </div>
-</template>
+<script setup lang="ts">
+import appConfig from '~/appConfig.json'
 
-<style scoped>
-.mb-50 {
-  margin-bottom: 50px;
-}
-</style>
+const company = appConfig.companyData
+
+const processors = [
+  { name: 'Netlify, Inc. (SAD)', role: 'smještaj (hosting) internetske stranice i poslužiteljski zapisi' },
+  { name: 'Aiven Oy (Finska)', role: 'baza podataka u kojoj se čuvaju narudžbe i podaci članova American Cluba' },
+  { name: 'Cloudinary Ltd. (SAD/Izrael)', role: 'pohrana fotografija računa predanih u American Clubu i slika proizvoda' },
+  { name: 'Zoho Corporation B.V. (Nizozemska)', role: 'poslužitelj elektroničke pošte (potvrde narudžbi, kontakt)' },
+  { name: 'Stripe Payments Europe Ltd. (Irska)', role: 'obrada plaćanja karticom' },
+  { name: 'BOX NOW (Hrvatska)', role: 'dostava u paketomate, ako odaberete tu dostavu' }
+]
+</script>
+
+<template>
+  <AppLegalPage
+    title="Zaštita privatnosti"
+    description="Kako American Food Store Zadar prikuplja, koristi i štiti vaše osobne podatke (GDPR)."
+    path="/zastita-privatnosti"
+    updated="6. prosinca 2026."
+  >
+    <p>
+      Ova izjava objašnjava koje osobne podatke prikupljamo kada koristite
+      internetsku stranicu {{ appConfig.url }} i webshop, zašto ih
+      prikupljamo, koliko ih dugo čuvamo i koja su vaša prava. Podatke
+      obrađujemo u skladu s Općom uredbom o zaštiti podataka (EU) 2016/679
+      (GDPR) i Zakonom o provedbi Opće uredbe o zaštiti podataka.
+    </p>
+
+    <h2>1. Voditelj obrade</h2>
+    <p>
+      {{ company.title }}, {{ company.addressLine1 }} ({{ company.addressLine2 }},
+      {{ company.addressLine3 }}), {{ company.postalCode }} Zadar, Hrvatska ·
+      OIB {{ company.OIB }} · email
+      <a :href="`mailto:${company.email}`">{{ company.email }}</a> · telefon
+      {{ company.telephone }}.
+    </p>
+
+    <h2>2. Koje podatke prikupljamo i zašto</h2>
+    <h3>Narudžbe u webshopu</h3>
+    <p>
+      Kada naručite, prikupljamo ime i prezime, email adresu, broj mobitela,
+      adresu, mjesto, poštanski broj, državu, napomenu uz narudžbu (ako je
+      upišete) te podatke o narudžbi: proizvode, iznos, način dostave i način
+      plaćanja. Ove podatke koristimo za izvršenje narudžbe, dostavu, slanje
+      potvrde i komunikaciju u vezi s narudžbom te za rješavanje reklamacija.
+    </p>
+    <p>
+      Pravna osnova je izvršenje ugovora (čl. 6. st. 1. t. (b) GDPR-a) te
+      ispunjavanje zakonskih obveza iz računovodstvenih i poreznih propisa
+      (čl. 6. st. 1. t. (c)). Bez ovih podataka narudžbu ne možemo izvršiti.
+    </p>
+
+    <h3>Plaćanje karticom</h3>
+    <p>
+      Podatke o kartici upisujete izravno na stranici tvrtke Stripe; mi ih ne
+      vidimo i ne pohranjujemo. Stripeu prosljeđujemo email, ime i prezime te
+      sadržaj i iznos narudžbe, a od Stripea dobivamo samo potvrdu je li
+      plaćanje uspjelo.
+    </p>
+
+    <h3>Kontakt obrazac i email</h3>
+    <p>
+      Kada nam pošaljete poruku, prikupljamo ime, email adresu i sadržaj
+      poruke kako bismo vam odgovorili. Pravna osnova je naš legitimni
+      interes da odgovorimo na upit, odnosno radnje prije sklapanja ugovora
+      (čl. 6. st. 1. t. (f) i (b)).
+    </p>
+
+    <h3>Program vjernosti American Club</h3>
+    <p>
+      Kada se učlanite u American Club, obrađujemo ime i prezime, email adresu,
+      lozinku (spremljenu isključivo u kriptiranom obliku), po želji broj
+      mobitela i datum rođenja, fotografije računa koje predate (s podacima
+      koji su na njima vidljivi: iznos, datum, artikli i fiskalni kodovi) te
+      povijest bodova, nagrada i kupona, uključujući koji je djelatnik i kada
+      potvrdio kupon. Te podatke koristimo za vođenje vašeg članstva:
+      dodjelu i trošenje bodova, sprječavanje zlouporabe (npr. dvostruke
+      predaje istog računa) i prikaz obavijesti u aplikaciji.
+    </p>
+    <p>
+      Pravna osnova je izvršenje ugovora, odnosno pravila programa koja
+      prihvaćate pri učlanjenju (čl. 6. st. 1. t. (b) GDPR-a). Datum rođenja
+      nije obavezan i koristimo ga samo za rođendanski poklon. Emailom vam
+      šaljemo obavijesti o akcijama i novim proizvodima samo ako ste na to
+      pristali (privola, čl. 6. st. 1. t. (a)); privolu možete povući u
+      svakom trenutku u svom profilu, bez utjecaja na članstvo.
+    </p>
+
+    <h3>Tehnički podaci</h3>
+    <p>
+      Pri posjetu stranici poslužitelj bilježi tehničke podatke, poput IP
+      adrese, vrste preglednika i vremena pristupa, radi sigurnosti i
+      ispravnog rada stranice (legitimni interes, čl. 6. st. 1. t. (f)). Ne
+      koristimo analitičke ni marketinške alate za praćenje posjetitelja. O
+      kolačićima više pročitajte u
+      <NuxtLink to="/kolacici">Politici kolačića</NuxtLink>.
+    </p>
+
+    <p>
+      Promotivne poruke šaljemo samo članovima American Cluba koji su na to
+      pristali. Vaše podatke ne prodajemo i ne donosimo odluke o vama isključivo automatiziranom obradom ni
+      izradom profila.
+    </p>
+
+    <h2>3. Kome prosljeđujemo podatke</h2>
+    <p>
+      Podatke ne prodajemo niti ih ustupamo u marketinške svrhe. Kako bi
+      webshop radio, podaci se obrađuju kod sljedećih pružatelja usluga, samo
+      u opsegu potrebnom za njihovu uslugu:
+    </p>
+    <ul>
+      <li v-for="processor in processors" :key="processor.name">
+        <strong>{{ processor.name }}</strong> – {{ processor.role }}
+      </li>
+    </ul>
+    <p>
+      Podatke možemo dati i nadležnim tijelima kada nas na to obvezuje zakon.
+      Kod pružatelja sa sjedištem izvan Europskog gospodarskog prostora
+      (Netlify i Cloudinary) prijenos se temelji na odluci Europske komisije o
+      primjerenosti (EU–US Data Privacy Framework) ili na standardnim
+      ugovornim klauzulama.
+    </p>
+
+    <h2>4. Koliko dugo čuvamo podatke</h2>
+    <ul>
+      <li>
+        <strong>Narudžbe:</strong> dok traju rokovi za reklamacije i
+        ostvarivanje prava iz ugovora, a podatke s računa i drugih
+        knjigovodstvenih isprava onoliko koliko propisuju računovodstveni i
+        porezni propisi (u pravilu 11 godina).
+      </li>
+      <li>
+        <strong>Upiti putem kontakt obrasca ili emaila:</strong> dok je
+        potrebno za odgovor i daljnju komunikaciju, a najdulje 12 mjeseci od
+        zadnje poruke, osim ako upit preraste u narudžbu ili reklamaciju.
+      </li>
+      <li>
+        <strong>Članstvo u American Clubu:</strong> dok ste član. Kada
+        izbrišete članstvo, odmah brišemo vaše ime, email, mobitel i datum
+        rođenja; zapisi o bodovima i iskorištenim kuponima ostaju bez
+        podataka koji vas identificiraju. Fotografije računa čuvamoonoliko koliko je potrebno za provjeru bodova i rješavanje prigovora;na zahtjev ih brišemo i prije.
+      </li>
+      <li>
+        <strong>Poslužiteljski zapisi:</strong> onoliko dugo koliko ih čuva
+        pružatelj smještaja, u pravilu nekoliko tjedana.
+      </li>
+    </ul>
+
+    <h2>5. Vaša prava</h2>
+    <p>U vezi sa svojim osobnim podacima imate pravo:</p>
+    <ul>
+      <li>na pristup podacima i dobivanje njihove kopije,</li>
+      <li>na ispravak netočnih podataka,</li>
+      <li>na brisanje podataka („pravo na zaborav”), osim kada ih moramo čuvati po zakonu,</li>
+      <li>na ograničenje obrade,</li>
+      <li>na prenosivost podataka,</li>
+      <li>na prigovor obradi koja se temelji na legitimnom interesu.</li>
+    </ul>
+    <p>
+      Zahtjev možete poslati na
+      <a :href="`mailto:${company.email}`">{{ company.email }}</a> ili
+      predati osobno u trgovini. Odgovorit ćemo najkasnije u roku od mjesec
+      dana. Ako smatrate da vaše podatke obrađujemo protivno propisima, možete
+      podnijeti prigovor Agenciji za zaštitu osobnih podataka (AZOP),
+      Selska cesta 136, 10000 Zagreb,
+      <a href="https://azop.hr" target="_blank" rel="noopener">azop.hr</a>.
+    </p>
+
+    <h2>6. Sigurnost</h2>
+    <p>
+      Stranica radi isključivo preko šifrirane veze (HTTPS), pristup
+      podacima o narudžbama imaju samo ovlaštene osobe uz lozinku, a
+      podatke o kartici ne pohranjujemo. Unatoč tome, nijedan prijenos podataka
+      internetom nije potpuno siguran; ako primijetimo povredu osobnih
+      podataka, postupit ćemo kako propisuje GDPR.
+    </p>
+
+    <h2>7. Izmjene</h2>
+    <p>
+      Ovu izjavu ažuriramo kada se promijeni način na koji obrađujemo podatke.
+      Datum posljednje izmjene naveden je na dnu stranice.
+    </p>
+  </AppLegalPage>
+</template>

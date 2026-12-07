@@ -1,58 +1,32 @@
-import { defineEventHandler } from 'h3'
+import { defineEventHandler, readBody } from 'h3'
 import crypto from 'crypto'
-import nodemailer from 'nodemailer'
 import { prisma } from '~/server/utils/prisma'
-import appConfig from '~/appConfig.json'
+import { esc, mailFrom, mailHeader, mailTransport } from '~/server/utils/mail'
 
+// Always answers the same way so the endpoint cannot be used to find out
+// which email addresses have an account.
 export default defineEventHandler(async event => {
   const body = await readBody(event)
+  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : ''
+  const response = { message: 'If the account exists, a reset email has been sent' }
 
-  const user = await prisma.user.findUnique({
-    where: { email: body.email }
-  })
-
-  if (!user)
-    throw createError({
-      statusCode: 404,
-      message: 'Invalid forget password email'
-    })
+  const user = email ? await prisma.user.findUnique({ where: { email } }) : null
+  if (!user || user.deletedAt) return response
 
   const forgetPassHash = crypto.randomBytes(32).toString('hex')
+  await prisma.user.update({ where: { id: user.id }, data: { forgetPassHash } })
 
-  await prisma.user.update({
-    where: { email: body.email },
-    data: {
-      forgetPassHash
-    }
-  })
-
-  // Reset password email
-
-  const url = process.env.APP_BASE_URL
-  const transporter = nodemailer.createTransport({
-    service:
-      process.env.APP_EMAIL_HOST === 'smtp.zoho.eu' ? undefined : 'gmail',
-    host: process.env.APP_EMAIL_HOST,
-    port: 465,
-    secure: true,
-    auth: {
-      user: process.env.APP_EMAIL,
-      pass: process.env.APP_EMAIL_PASSWORD
-    }
-  })
-
-  const verificationUrl = `${process.env.APP_BASE_URL}/reset-password?token=${forgetPassHash}`
-  const mailOptions = {
-    from: `"${appConfig.title}" <${process.env.APP_EMAIL}>`,
-    to: body.email,
+  const resetUrl = `${process.env.APP_BASE_URL}/club/nova-lozinka?token=${forgetPassHash}`
+  await mailTransport().sendMail({
+    from: mailFrom(),
+    to: user.email,
     subject: 'Promijenite svoju lozinku',
-    html: `
-           <a href="${url}" style="text-decoration: none"><h1 style="background-color: ${appConfig.mainColor}; color: white; width: fit-content; padding: 0 15px 0 14px; border-radius: 4px">${appConfig.title}</h1></a>
-           <p>Bok ${user.firstname} ${user.lastname},</p>
-           <p>Zatražili ste promijenu lozinke. Molimo vas pristupite promijeni lozinke otvaranjem linka:</p>
-           <a href="${verificationUrl}">Promijenite lozinku</a>`
-  }
-  await transporter.sendMail(mailOptions)
+    html: `${mailHeader()}
+      <p>Bok ${esc(user.firstname)} ${esc(user.lastname)},</p>
+      <p>Zatražili ste promjenu lozinke. Lozinku možete promijeniti otvaranjem linka:</p>
+      <a href="${esc(resetUrl)}">Promijenite lozinku</a>
+      <p>Ako niste vi zatražili promjenu, zanemarite ovu poruku.</p>`
+  })
 
-  return { message: 'Forget password request successfully performed' }
+  return response
 })

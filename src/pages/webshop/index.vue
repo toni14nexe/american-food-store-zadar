@@ -1,35 +1,32 @@
 <script setup lang="ts">
-import appConfig from '~/appConfig.json'
+const route = useRoute()
+const page = computed(() => Number(route.query.page) || 1)
 
-useHead({
-  title: 'Trgovina',
-  meta: [
-    {
-      name: 'description',
-      content: appConfig.useHead.dashboardContent
-    },
-    { property: 'og:title', content: 'Backoffice' },
-    {
-      property: 'og:description',
-      content: appConfig.useHead.dashboardContent
-    }
-  ]
-})
+const description =
+  'Webshop s originalnim američkim slatkišima, grickalicama, pićima i umacima. Naručite online uz dostavu BoxNow paketomatima ili preuzmite u trgovini u Zadru.'
 
 useSeoMeta({
-  description: 'Trgovina',
-  ogTitle: `Trgovina`,
-  ogDescription: appConfig.useHead.dashboardContent,
-  ogImage: appConfig.useHead.images.favicon180,
-  twitterCard: 'summary_large_image',
-  twitterImage: appConfig.useHead.images.favicon180
+  title: () => (page.value > 1 ? `Trgovina – stranica ${page.value}` : 'Trgovina – američki proizvodi online'),
+  description,
+  ogDescription: description
 })
 </script>
 
 <template>
-  <div class="page-container">
-    <WebshopPage />
+  <div>
+    <AppPageHeader
+      eyebrow="Webshop"
+      title="Američki proizvodi online"
+      :description="description"
+      :breadcrumbs="[{ label: 'Trgovina', to: '/webshop' }]"
+    >
+      <div class="mt-6 max-w-xl">
+        <ShopSearchForm />
+      </div>
+    </AppPageHeader>
+
+    <UContainer class="max-w-7xl py-10 sm:py-12">
+      <ShopListing />
+    </UContainer>
   </div>
 </template>
-
-<style lang="css" scoped></style>

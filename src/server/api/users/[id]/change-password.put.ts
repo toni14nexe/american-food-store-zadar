@@ -1,42 +1,23 @@
-import { defineEventHandler, readBody, createError } from 'h3'
+import { defineEventHandler, readBody, createError, getRouterParam } from 'h3'
 import bcrypt from 'bcrypt'
 import { prisma } from '~/server/utils/prisma'
+import { requireAuthUser } from '~/server/utils/auth'
+import { validatePassword } from '~/utils/validations'
 
 export default defineEventHandler(async event => {
-  const user = event.context.user
+  const { userId } = requireAuthUser(event)
 
-  const { params } = event.context
-  const userId = params?.id
+  // A user may only change their own password.
+  if (getRouterParam(event, 'id') !== userId)
+    throw createError({ statusCode: 403, message: 'You are not authorized to change this password' })
 
-  if (!userId) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'User ID is required'
-    })
-  }
+  const { newPassword } = (await readBody(event)) ?? {}
+  if (typeof newPassword !== 'string' || !validatePassword(newPassword))
+    throw createError({ statusCode: 400, message: 'Password is too weak' })
 
-  // Ensure the authenticated user can only update their own password
-  if (user.userId !== userId) {
-    throw createError({
-      statusCode: 403,
-      statusMessage: 'You are not authorized to change this password'
-    })
-  }
-
-  const body = await readBody(event)
-  const { newPassword } = body
-  // Password validation
-  if (!newPassword || newPassword.length < 7) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'New password must be at least 8 characters long'
-    })
-  }
-
-  const hashedPassword = await bcrypt.hash(newPassword, 10)
   await prisma.user.update({
     where: { id: userId },
-    data: { password: hashedPassword }
+    data: { password: await bcrypt.hash(newPassword, 10), updatedAt: new Date() }
   })
 
   return { message: 'Password updated successfully' }

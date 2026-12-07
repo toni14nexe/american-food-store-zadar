@@ -1,139 +1,111 @@
 <script setup lang="ts">
 import appConfig from '~/appConfig.json'
+
+const company = appConfig.companyData
 </script>
 
 <template>
-  <div class="mb-50">
-    <ElRow>
-      <h1>Uvjeti prodaje</h1>
-    </ElRow>
+  <AppLegalPage
+    title="Uvjeti prodaje"
+    description="Uvjeti kupnje u webshopu American Food Store Zadar: plaćanje, cijene, dostava, povrat i reklamacije."
+    path="/uvjeti-prodaje"
+  >
+    <p>
+      Ovi uvjeti prodaje odnose se na kupnju proizvoda putem internetske
+      trgovine <strong>{{ appConfig.title }}</strong>. Prodavatelj je
+      {{ company.title }}, {{ company.addressLine1 }} ({{ company.addressLine2 }},
+      {{ company.addressLine3 }}), OIB {{ company.OIB }}. Slanjem narudžbe
+      kupac potvrđuje da je upoznat s ovim uvjetima i da ih prihvaća.
+    </p>
 
-    <ElRow>
-      <p>
-        Ovi uvjeti prodaje odnose se na kupnju proizvoda i usluga putem
-        aplikacije
-        <strong>{{ appConfig.title }}</strong
-        >. Korištenjem aplikacije i obavljanjem kupnje smatra se da je korisnik
-        upoznat s ovim uvjetima i da ih u cijelosti prihvaća.
-      </p>
-    </ElRow>
+    <h2>1. Narudžba</h2>
+    <p>
+      Narudžba se izvršava odabirom proizvoda, unosom podataka za dostavu te
+      odabirom načina dostave i plaćanja. Nakon zaprimanja narudžbe kupac na
+      navedenu email adresu dobiva potvrdu s pregledom naručenih proizvoda.
+    </p>
 
-    <ElRow>
-      <h2>1. Način plaćanja</h2>
-      <p>
-        Plaćanje putem aplikacije <strong>{{ appConfig.title }}</strong> vrši se
-        isključivo online putem <strong>Stripe</strong> platforme, sigurnog
-        globalnog sustava za elektronička plaćanja. Stripe omogućuje plaćanje
-        kreditnim i debitnim karticama (Visa, MasterCard, Maestro i dr.).
-      </p>
-      <p>
-        Sve transakcije obavljaju se putem sigurnog SSL protokola, čime se jamči
-        zaštita osobnih i financijskih podataka korisnika.
-        <strong>{{ appConfig.title }}</strong> ne pohranjuje podatke o karticama
-        korisnika.
-      </p>
-    </ElRow>
+    <h2>2. Način plaćanja</h2>
+    <p>
+      Online plaćanje vrši se karticama (Visa, Mastercard, Maestro i dr.) putem
+      <strong>Stripe</strong> platforme, sigurnog sustava za elektronička
+      plaćanja. Sve transakcije obavljaju se preko šifrirane veze, a
+      <strong>{{ appConfig.title }}</strong> ne pohranjuje podatke o karticama
+      kupaca.
+    </p>
+    <p>
+      Ako je odabrano osobno preuzimanje u trgovini, narudžbu je moguće platiti
+      i pouzećem prilikom preuzimanja.
+    </p>
 
-    <ElRow>
-      <h2>2. Cijene</h2>
-      <p>
-        Sve cijene izražene su u eurima (EUR) i uključuju PDV, osim ako nije
-        drugačije navedeno. Davatelj usluge zadržava pravo promjene cijena bez
-        prethodne najave. Cijene važeće u trenutku potvrde narudžbe smatraju se
-        konačnima.
-      </p>
-    </ElRow>
+    <h2>3. Cijene</h2>
+    <p>
+      Sve cijene izražene su u eurima (EUR) i uključuju PDV, osim ako nije
+      drugačije navedeno. Uz cijenu proizvoda prikazuje se i sidrena cijena u
+      skladu s važećim propisima. Prodavatelj zadržava pravo promjene cijena, a
+      za kupca su obvezujuće cijene važeće u trenutku slanja narudžbe.
+    </p>
 
-    <ElRow>
-      <h2>3. Isporuka digitalnih proizvoda</h2>
-      <p>
-        Nakon uspješno izvršenog plaćanja putem Stripe sustava, korisniku će
-        digitalni proizvod, usluga ili pristup određenom sadržaju biti
-        automatski omogućen putem korisničkog računa na aplikaciji
-        <strong>{{ appConfig.title }}</strong
-        >.
-      </p>
-      <p>
-        U slučaju tehničkih poteškoća ili kašnjenja isporuke, korisnik može
-        kontaktirati podršku na e-mail adresu
-        <a :href="appConfig.companyData.email">{{
-          appConfig.companyData.email
-        }}</a
-        >.
-      </p>
-    </ElRow>
+    <h2>4. Dostava i preuzimanje</h2>
+    <ul>
+      <li>
+        <strong>BoxNow paketomat</strong> – dostava u odabrani paketomat na
+        području Republike Hrvatske. Cijena dostave prikazuje se prije potvrde
+        narudžbe.
+      </li>
+      <li>
+        <strong>Osobno preuzimanje</strong> – besplatno, u trgovini
+        {{ company.addressLine2 }}, {{ company.addressLine3 }},
+        {{ company.addressLine1 }}.
+      </li>
+    </ul>
+    <p>
+      O statusu narudžbe i rokovima dostave kupca obavještavamo putem emaila ili
+      telefona.
+    </p>
 
-    <ElRow>
-      <h2>4. Povrat i reklamacije</h2>
-      <p>
-        Budući da se radi o digitalnim proizvodima i uslugama koje se isporučuju
-        odmah nakon plaćanja, povrat sredstava nije moguć osim u iznimnim
-        slučajevima (npr. dvostruko naplaćivanje ili tehnička greška).
-      </p>
-      <p>
-        Za sve prigovore i reklamacije korisnik se može obratiti putem e-mail
-        adrese
-        <a :href="appConfig.companyData.email">{{
-          appConfig.companyData.email
-        }}</a
-        >, nakon čega će zahtjev biti obrađen u najkraćem mogućem roku.
-      </p>
-    </ElRow>
+    <h2>5. Jednostrani raskid ugovora i povrat</h2>
+    <p>
+      Kupac ima pravo na jednostrani raskid ugovora sklopljenog na daljinu u
+      roku i pod uvjetima propisanima Zakonom o zaštiti potrošača. Pravo na
+      raskid ne odnosi se na proizvode koji su podložni brzom kvarenju te na
+      zapečaćene prehrambene proizvode koji su nakon otvaranja neprikladni za
+      vraćanje iz zdravstvenih ili higijenskih razloga.
+    </p>
+    <p>
+      Za raskid ugovora kupac nam se treba javiti na
+      <a :href="`mailto:${company.email}`">{{ company.email }}</a> ili
+      {{ company.telephone }}.
+    </p>
 
-    <ElRow>
-      <h2>5. Sigurnost podataka</h2>
-    </ElRow>
-    <ElRow>
-      <p>
-        <strong>{{ appConfig.title }}</strong> koristi napredne sigurnosne mjere
-        kako bi zaštitio podatke svojih korisnika. Svi podaci o plaćanju
-        obrađuju se isključivo putem Stripe sustava i nisu dostupni trećim
-        stranama.
-      </p>
-      <p>
-        Korisnik je odgovoran za zaštitu svojih korisničkih podataka i zaporke
-        te za sve aktivnosti koje se odvijaju putem njegovog korisničkog računa.
-      </p>
-    </ElRow>
+    <h2>6. Reklamacije</h2>
+    <p>
+      Ako je proizvod oštećen, neispravan ili ne odgovara narudžbi, kupac može
+      podnijeti pisani prigovor na
+      <a :href="`mailto:${company.email}`">{{ company.email }}</a> ili na adresu
+      trgovine. Na prigovor odgovaramo pisanim putem u roku od 15 dana od dana
+      zaprimanja.
+    </p>
 
-    <ElRow>
-      <h2>6. Promjene uvjeta</h2>
-    </ElRow>
-    <ElRow>
-      <p>
-        Davatelj usluge <strong>{{ appConfig.title }}</strong> zadržava pravo
-        izmjene ovih uvjeta prodaje u bilo kojem trenutku, bez prethodne najave.
-        Promjene stupaju na snagu objavom na ovoj stranici.
-      </p>
-    </ElRow>
+    <h2>7. Zaštita podataka</h2>
+    <p>
+      Osobne podatke kupaca koristimo isključivo za obradu i isporuku narudžbe,
+      u skladu s
+      <NuxtLink to="/zastita-privatnosti">politikom zaštite privatnosti</NuxtLink>.
+      Podaci o plaćanju obrađuju se isključivo unutar Stripe sustava.
+    </p>
 
-    <ElRow>
-      <h2>7. Kontakt</h2>
-    </ElRow>
-    <ElRow>
-      <p>
-        Za sva pitanja vezana uz uvjete prodaje, plaćanje ili korištenje
-        aplikacije
-        <strong>{{ appConfig.title }}</strong
-        >, možete nam se obratiti putem:
-      </p>
-    </ElRow>
-    <ElRow>
-      <ul>
-        <li>
-          E-mail:
-          <a :href="appConfig.companyData.email">{{
-            appConfig.companyData.email
-          }}</a>
-        </li>
-        <li>Telefon: {{ appConfig.companyData.telephone }}</li>
-      </ul>
-    </ElRow>
-  </div>
+    <h2>8. Promjene uvjeta</h2>
+    <p>
+      Prodavatelj zadržava pravo izmjene ovih uvjeta. Izmjene stupaju na snagu
+      objavom na ovoj stranici, a na narudžbu se primjenjuju uvjeti važeći u
+      trenutku njezina slanja.
+    </p>
+
+    <h2>9. Kontakt</h2>
+    <ul>
+      <li>Email: <a :href="`mailto:${company.email}`">{{ company.email }}</a></li>
+      <li>Telefon: <a :href="`tel:${company.telephone.replace(/\s/g, '')}`">{{ company.telephone }}</a></li>
+    </ul>
+  </AppLegalPage>
 </template>
-
-<style scoped>
-.mb-50 {
-  margin-bottom: 50px;
-}
-</style>

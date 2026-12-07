@@ -1,53 +1,46 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
-import Header from '~/components/layout/Header.vue'
-import Footer from '~/components/layout/Footer.vue'
+import type { NuxtError } from '#app'
+import { hr } from '@nuxt/ui/locale'
 
-const route = useRoute()
-const errorCode = route.params?.code || 404
-const show = ref(false)
+const props = defineProps<{ error: NuxtError }>()
 
-onMounted(() => setTimeout(() => (show.value = true), 1000))
+const is404 = computed(() => props.error.statusCode === 404)
+
+useSeoMeta({
+  title: is404.value ? 'Stranica nije pronađena' : 'Greška',
+  robots: 'noindex, follow'
+})
 </script>
 
 <template>
-  <Header />
-  <div class="main">
-    <ElRow justify="center" align="middle" class="mb-16">
-      <ElCol align="center">
-        <h1>Ups! Stranica nije dostupna ili nešto nije u redu s njom.</h1>
-      </ElCol>
-      <ElEmpty>
-        <template #description>
-          <p class="error-code">Ups! Error {{ errorCode }}...</p>
-        </template>
-      </ElEmpty>
-      <ElCol align="center">
-        <NuxtLink to="/">
-          <ElButton type="primary" size="large" plain>
-            Natrag na naslovnicu
-          </ElButton>
-        </NuxtLink>
-      </ElCol>
-    </ElRow>
-  </div>
-  <Footer :divider-margin-top="24" />
+  <UApp :locale="hr">
+    <NuxtLayout>
+      <UContainer class="flex max-w-2xl flex-col items-center py-24 text-center">
+        <p class="font-serif text-7xl font-semibold text-secondary sm:text-8xl">
+          {{ error.statusCode }}
+        </p>
+        <h1 class="mt-4 text-3xl font-semibold text-highlighted sm:text-4xl">
+          {{ is404 ? 'Ups! Ova stranica ne postoji.' : 'Ups! Nešto je pošlo po zlu.' }}
+        </h1>
+        <p class="mt-3 text-toned">
+          {{
+            is404
+              ? 'Proizvod ili stranica možda je uklonjena ili premještena. Pogledajte našu ponudu ili potražite proizvod.'
+              : 'Pokušajte ponovno za nekoliko trenutaka.'
+          }}
+        </p>
+        <div class="mt-8 w-full max-w-md">
+          <ShopSearchForm />
+        </div>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <UButton size="lg" class="rounded-full" icon="i-lucide-store" @click="clearError({ redirect: '/webshop' })">
+            Trgovina
+          </UButton>
+          <UButton size="lg" color="neutral" variant="outline" class="rounded-full bg-white" icon="i-lucide-house" @click="clearError({ redirect: '/' })">
+            Naslovnica
+          </UButton>
+        </div>
+      </UContainer>
+    </NuxtLayout>
+  </UApp>
 </template>
-
-<style scoped>
-.main {
-  max-width: calc(1920px - 40px);
-  margin-left: auto;
-  margin-right: auto;
-  padding: 0 20px;
-}
-h1 {
-  font-size: 2.25rem;
-  color: var(--el-color-danger);
-}
-.error-code {
-  font-size: 1.5rem;
-  color: var(--el-color-danger);
-  font-weight: 500;
-}
-</style>

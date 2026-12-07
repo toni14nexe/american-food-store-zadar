@@ -21,3 +21,6 @@ logs
 
 # Local env files
 .env
+
+# Local development database / services
+.env.dev

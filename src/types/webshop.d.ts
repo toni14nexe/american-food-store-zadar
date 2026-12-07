@@ -1,56 +1,62 @@
-export type Order = {
-  id: String
-  orderNumber: Number
-  totalPrice: Decimal
-  buyerFullname: String
-  buyerAddress: String
-  buyerPlace: String
-  buyerZipCode: String
-  buyerCountry: String
-  buyerEmail: String
-  buyerNumber?: String
-  description?: String
-  payment: String
-  shipping: String
-  list: {
-    id: string
-    name: string
-    image: string
-    price: number
-    quantity: number
-    totalPrice: number
-  }[]
-  createdAt: DateTime
-  deletedAt?: DateTime
+export type OrderItem = {
+  id: string
+  name: string
+  image?: string
+  price: number
+  quantity: number
+  totalPrice: number
 }
 
-export type Product = {
-  id: String
-  productCategoryId: String
-  name: String
-  description: String | null
-  price: number | null
-  discountPrice: number | null
-  anchorPrice: number
-  sold: Number
-  available: Boolean
-  images: String[]
-  videos: String[]
-  createdAt: DateTime
-  updatedAt: DateTime | null
-  deletedAt: DateTime | null
-  productCategory: JobsCategory
+export type Order = {
+  id: string
+  orderNumber: number
+  totalPrice: number | string
+  buyerFullname: string
+  buyerAddress: string
+  buyerPlace: string
+  buyerZipCode: string
+  buyerCountry: string
+  buyerEmail: string
+  buyerNumber?: string | null
+  description?: string | null
+  payment: string
+  shipping: string
+  list: OrderItem[]
+  createdAt: string
+  deletedAt?: string | null
 }
 
 export type ProductCategory = {
-  id: String
-  name: String
-  parentId: String | null
-  image: String | null
-  parent: PortalCategory | null
-  children: PortalCategory[]
-  createdAt: DateTime
-  updatedAt: DateTime | null
-  deletedAt: DateTime | null
+  id: string
+  name: string
+  parentId: string | null
+  image: string | null
+  parent?: ProductCategory | null
+  children?: ProductCategory[]
+  createdAt: string
+  updatedAt: string | null
+  deletedAt: string | null
+}
+
+export type Product = {
+  id: string
+  productCategoryId: string
+  name: string
+  description: string | null
+  price: number | string
+  discountPrice: number | string | null
+  anchorPrice: number | string
+  sold: number
+  available: boolean | null
+  images: string[]
+  videos: string[]
+  createdAt: string
+  updatedAt: string | null
+  deletedAt: string | null
+  productCategory: ProductCategory
+}
+
+export type ProductListResponse = {
   products: Product[]
+  total: number
 }
