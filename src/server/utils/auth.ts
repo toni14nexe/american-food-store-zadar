@@ -1,5 +1,6 @@
 import { createError, type H3Event } from 'h3'
 import jwt from 'jsonwebtoken'
+import { prisma } from '~/server/utils/prisma'
 
 export type AuthUser = { userId: string; role: string }
 
@@ -36,6 +37,32 @@ export function verifyAuthToken(token: string | undefined): AuthUser | null {
   } catch {
     return null
   }
+}
+
+type AuthAccount = { id: string; role: string | null; verified: boolean | null; deletedAt: Date | null }
+
+// A page in the backoffice fires several API calls at once; caching the
+// account for a few seconds per function instance saves a database round
+// trip on each of them. Role and status changes made through the API drop the
+// entry at once (forgetAuthAccount); elsewhere they apply within AUTH_CACHE_MS.
+const AUTH_CACHE_MS = 15_000
+const authCache = new Map<string, { at: number; account: AuthAccount | null }>()
+
+export async function loadAuthAccount(userId: string): Promise<AuthAccount | null> {
+  const hit = authCache.get(userId)
+  if (hit && Date.now() - hit.at < AUTH_CACHE_MS) return hit.account
+
+  const account = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, role: true, verified: true, deletedAt: true }
+  })
+  if (authCache.size > 500) authCache.clear()
+  authCache.set(userId, { at: Date.now(), account })
+  return account
+}
+
+export function forgetAuthAccount(userId: string) {
+  authCache.delete(userId)
 }
 
 /** The authenticated user set by the auth middleware, or a 401. */

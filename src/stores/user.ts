@@ -9,8 +9,19 @@ const COOKIE_OPTIONS = {
 }
 
 export const useUserStore = defineStore('user', () => {
-  const token = useCookie<string | null>('bearer_token', COOKIE_OPTIONS)
-  const role = useCookie<string | null>('role', COOKIE_OPTIONS)
+  // Exposed as computeds, not refs, so Pinia keeps them out of the state it
+  // serialises into the server-rendered HTML: the token never appears in a
+  // page (which could be cached), and the browser reads its own cookie.
+  const tokenCookie = useCookie<string | null>('bearer_token', COOKIE_OPTIONS)
+  const roleCookie = useCookie<string | null>('role', COOKIE_OPTIONS)
+  const token = computed({
+    get: () => tokenCookie.value,
+    set: value => (tokenCookie.value = value)
+  })
+  const role = computed({
+    get: () => roleCookie.value,
+    set: value => (roleCookie.value = value)
+  })
 
   const isLoggedIn = computed(() => !!token.value)
   const isAdminLogged = computed(() => !!token.value && role.value === 'admin')

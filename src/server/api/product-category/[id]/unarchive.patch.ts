@@ -1,31 +1,20 @@
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { prisma } from '~/server/utils/prisma'
+import { purgeCatalogCache } from '~/server/utils/cdn'
+import { toHttpError } from '~/server/utils/dbError'
 
 export default defineEventHandler(async event => {
-  const { params } = event.context
-
-  if (!params || !params.id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'ID parameter is required'
-    })
-  }
+  const id = getRouterParam(event, 'id')
+  if (!id) throw createError({ statusCode: 400, message: 'ID parameter is required' })
 
   try {
     const category = await prisma.productCategory.update({
-      where: { id: params.id },
-      data: {
-        deletedAt: null,
-        updatedAt: new Date()
-      }
+      where: { id },
+      data: { deletedAt: null, updatedAt: new Date() }
     })
-
+    await purgeCatalogCache()
     return category
   } catch (error) {
-    console.error('Error updating webshop category:', error)
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Failed to update webshop category'
-    })
+    throw toHttpError(error, 'Vraćanje kategorije nije uspjelo')
   }
 })

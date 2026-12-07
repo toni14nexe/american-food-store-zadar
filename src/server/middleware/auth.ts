@@ -1,6 +1,5 @@
 import { createError, defineEventHandler, getHeader, getRequestURL } from 'h3'
-import { prisma } from '~/server/utils/prisma'
-import { verifyAuthToken } from '~/server/utils/auth'
+import { loadAuthAccount, verifyAuthToken } from '~/server/utils/auth'
 
 type Access = 'public' | 'user' | 'staff' | 'admin'
 
@@ -49,11 +48,9 @@ export default defineEventHandler(async event => {
   if (!claims) throw createError({ statusCode: 401, message: 'Unauthorized' })
 
   // The database is the source of truth: deleted, unverified or demoted
-  // accounts lose access immediately, whatever an old token says.
-  const user = await prisma.user.findUnique({
-    where: { id: claims.userId },
-    select: { id: true, role: true, verified: true, deletedAt: true }
-  })
+  // accounts lose access, whatever an old token says (cached for a few
+  // seconds per function instance, see loadAuthAccount).
+  const user = await loadAuthAccount(claims.userId)
   if (!user || user.deletedAt || !user.verified)
     throw createError({ statusCode: 401, message: 'Unauthorized' })
   if (access === 'admin' && user.role !== 'admin')

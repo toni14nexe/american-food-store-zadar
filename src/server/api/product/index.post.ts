@@ -1,10 +1,14 @@
-import { defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler, readBody } from 'h3'
 import { prisma } from '~/server/utils/prisma'
+import { purgeCatalogCache } from '~/server/utils/cdn'
+import { toHttpError } from '~/server/utils/dbError'
 
 export default defineEventHandler(async event => {
-  if (event.req.method === 'POST') {
-    const body = await readBody(event)
+  const body = await readBody(event)
+  if (!body?.productCategoryId)
+    throw createError({ statusCode: 400, message: 'Odaberite kategoriju' })
 
+  try {
     const product = await prisma.product.create({
       data: {
         name: body.name,
@@ -15,14 +19,13 @@ export default defineEventHandler(async event => {
         videos: body.videos || [],
         discountPrice: body.discountPrice,
         anchorPrice: body.anchorPrice ?? body.price,
-        productCategory: {
-          connect: {
-            id: body.productCategoryId
-          }
-        }
-      }
+        productCategoryId: body.productCategoryId
+      },
+      select: { id: true }
     })
-
+    await purgeCatalogCache()
     return product
+  } catch (error) {
+    throw toHttpError(error, 'Dodavanje proizvoda nije uspjelo')
   }
 })

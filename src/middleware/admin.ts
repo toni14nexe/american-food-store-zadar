@@ -1,17 +1,12 @@
-// Protects backoffice pages. The JWT is refreshed on each backoffice
-// navigation so an active admin session does not expire mid-work.
-export default defineNuxtRouteMiddleware(async () => {
+// Protects backoffice pages. The JWT is renewed in the background shortly
+// before it expires, so an active admin session does not end mid-work and
+// navigation never waits for the server.
+export default defineNuxtRouteMiddleware(() => {
   const userStore = useUserStore()
-
   if (!userStore.isAdminLogged) return navigateTo('/backoffice/prijava')
-
   if (import.meta.server) return
 
-  try {
-    const { $axios } = useNuxtApp()
-    const { data } = await $axios.post('/auth/refresh')
-    userStore.setSession(data)
-  } catch {
+  if (!keepSessionFresh()) {
     userStore.logout()
     return navigateTo('/backoffice/prijava')
   }

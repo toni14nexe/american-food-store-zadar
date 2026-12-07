@@ -1,11 +1,9 @@
 import { defineEventHandler } from 'h3'
-import { prisma } from '~/server/utils/prisma'
 import { requireAuthUser, signAuthToken } from '~/server/utils/auth'
 
-// The auth middleware has already verified the token and that the account is
-// still active, so a fresh token carries the role currently in the database.
-export default defineEventHandler(async event => {
-  const { userId } = requireAuthUser(event)
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } })
-  return { token: signAuthToken(user), role: user.role }
+// The auth middleware has already verified the token and loaded the account
+// (active, verified, current role), so no further database query is needed.
+export default defineEventHandler(event => {
+  const { userId, role } = requireAuthUser(event)
+  return { token: signAuthToken({ id: userId, role }), role }
 })

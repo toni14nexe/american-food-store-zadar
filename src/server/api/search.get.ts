@@ -1,11 +1,13 @@
-import { defineEventHandler } from 'h3'
+import { createError, defineEventHandler, getQuery } from 'h3'
+import type { Prisma } from '@prisma/client'
 import { prisma } from '~/server/utils/prisma'
+import { effectivePrice } from '~/server/utils/catalog'
 
 export default defineEventHandler(async event => {
   const query = getQuery(event)
   const searchValue = String(query.value || '').trim()
-  const page = Number(query.page) || 1
-  const perPage = Number(query.perPage) || 12
+  const page = Math.max(Number(query.page) || 1, 1)
+  const perPage = Math.min(Math.max(Number(query.perPage) || 12, 1), 100)
   const skip = (page - 1) * perPage
 
   if (searchValue.length < 3 || searchValue.length > 100)
@@ -14,34 +16,41 @@ export default defineEventHandler(async event => {
       statusMessage: 'Search value should be between 3 and 100 chars.'
     })
 
-  const [products, totalProducts] = await Promise.all([
-    prisma.product.findMany({
-      where: {
-        deletedAt: null,
-        ...(searchValue && {
-          OR: [{ name: { contains: searchValue, mode: 'insensitive' } }]
-        })
-      },
-      orderBy: { price: 'asc' },
-      include: { productCategory: true },
-      skip,
-      take: perPage
-    }),
-    prisma.product.count({
-      where: {
-        deletedAt: null,
-        ...(searchValue && {
-          OR: [{ name: { contains: searchValue, mode: 'insensitive' } }]
-        })
-      }
-    })
-  ])
+  const where: Prisma.ProductWhereInput = {
+    deletedAt: null,
+    name: { contains: searchValue, mode: 'insensitive' }
+  }
 
-  products.sort((a, b) => {
-    const pa = a.discountPrice ?? a.price
-    const pb = b.discountPrice ?? b.price
-    return Number(pa) - Number(pb)
+  // Cheapest first by the price the customer pays (discount included), so
+  // sort the matching ids and prices first, then load only this page.
+  const prices = await prisma.product.findMany({
+    where,
+    select: { id: true, price: true, discountPrice: true }
   })
+  prices.sort((a, b) => effectivePrice(a) - effectivePrice(b))
+  const pageIds = prices.slice(skip, skip + perPage).map(p => p.id)
 
-  return { products, totalProducts }
+  const rows = pageIds.length
+    ? await prisma.product.findMany({
+        where: { id: { in: pageIds } },
+        select: {
+          id: true,
+          name: true,
+          price: true,
+          discountPrice: true,
+          anchorPrice: true,
+          available: true,
+          images: true,
+          createdAt: true,
+          productCategoryId: true,
+          productCategory: { select: { id: true, name: true } }
+        }
+      })
+    : []
+  const byId = new Map(rows.map(row => [row.id, row]))
+
+  return {
+    products: pageIds.map(id => byId.get(id)).filter(Boolean),
+    totalProducts: prices.length
+  }
 })

@@ -1,6 +1,6 @@
 import { defineEventHandler } from 'h3'
 import { prisma } from '~/server/utils/prisma'
-import { requireAuthUser } from '~/server/utils/auth'
+import { forgetAuthAccount, requireAuthUser } from '~/server/utils/auth'
 
 /**
  * Leaves the club: the account is closed and personal data is removed.
@@ -30,5 +30,6 @@ export default defineEventHandler(async event => {
       }
     })
   ])
+  forgetAuthAccount(userId)
   return { ok: true }
 })

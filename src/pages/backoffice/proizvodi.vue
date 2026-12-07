@@ -23,7 +23,9 @@ watch(tab, () => (page.value = 1))
 const { data, status, refresh } = useFetch<ProductListResponse>('/api/product', {
   key: 'bo-products',
   server: false,
+  // scope=admin: full records, never served from the CDN cache.
   query: computed(() => ({
+    scope: 'admin',
     page: page.value,
     perPage: PER_PAGE,
     search: debouncedSearch.value,

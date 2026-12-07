@@ -30,11 +30,31 @@ export default defineNuxtPlugin(nuxtApp => {
   // These endpoints answer with messages written for the visitor.
   const CUSTOMER_FACING = ['/order', '/checkout', '/contact/email', '/club/']
 
+  // Reads are retried a couple of times on network errors and on the
+  // "temporarily unavailable" answers a cold or busy server can give.
+  const RETRY_STATUSES = [502, 503, 504]
+  const MAX_RETRIES = 2
+
   apiClient.interceptors.response.use(
     response => response,
-    error => {
+    async error => {
       const status: number | undefined = error.response?.status
       const message: string | undefined = error.response?.data?.message
+      const config = error.config as (typeof error.config & { _retries?: number }) | undefined
+
+      const isRead = !config?.method || config.method.toLowerCase() === 'get'
+      const transient = !error.response || RETRY_STATUSES.includes(status!)
+      if (config && isRead && transient && error.code !== 'ERR_CANCELED' && (config._retries ?? 0) < MAX_RETRIES) {
+        config._retries = (config._retries ?? 0) + 1
+        await new Promise(resolve => setTimeout(resolve, 400 * config._retries!))
+        return apiClient(config)
+      }
+
+      // Messages the server wrote for people (see server/utils/dbError.ts).
+      if (message && error.response?.data?.data?.userMessage) {
+        showErrorToast(message, status)
+        return Promise.reject(error)
+      }
 
       const customerFacing =
         !!message && CUSTOMER_FACING.some(path => error.config?.url?.startsWith(path))

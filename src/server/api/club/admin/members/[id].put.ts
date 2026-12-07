@@ -1,6 +1,6 @@
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import { prisma } from '~/server/utils/prisma'
-import { requireAuthUser } from '~/server/utils/auth'
+import { forgetAuthAccount, requireAuthUser } from '~/server/utils/auth'
 import { date, text } from '~/server/utils/clubAdmin'
 
 /** Admin edits a member: name, phone, birthday and role (member / staff). */
@@ -25,5 +25,6 @@ export default defineEventHandler(async event => {
   }
 
   await prisma.user.update({ where: { id }, data: { ...data, updatedAt: new Date() } })
+  forgetAuthAccount(id)
   return { ok: true }
 })

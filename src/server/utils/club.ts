@@ -28,8 +28,10 @@ export async function settleExpiredPoints(userId: string) {
   const expired = await prisma.pointEntry.findMany({
     where: { userId, remaining: { gt: 0 }, expiresAt: { lte: now } }
   })
-  for (const entry of expired) {
-    await prisma.$transaction([
+  if (!expired.length) return
+  // One transaction for all of them instead of one per entry.
+  await prisma.$transaction(
+    expired.flatMap(entry => [
       prisma.pointEntry.update({ where: { id: entry.id }, data: { remaining: 0 } }),
       prisma.pointEntry.create({
         data: {
@@ -40,7 +42,7 @@ export async function settleExpiredPoints(userId: string) {
         }
       })
     ])
-  }
+  )
 }
 
 /** Points a member has, has reserved in active coupons, and can still spend. */

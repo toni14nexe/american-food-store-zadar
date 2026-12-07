@@ -18,6 +18,13 @@ export default defineNuxtConfig({
     preset: 'netlify'
   },
 
+  routeRules: {
+    // The backoffice is an app behind a login: nothing to index and nothing
+    // to gain from server rendering, so it loads as a client-side SPA shell
+    // and only its API calls reach the server.
+    '/backoffice/**': { ssr: false }
+  },
+
   modules: [
     '@nuxt/ui',
     '@pinia/nuxt',

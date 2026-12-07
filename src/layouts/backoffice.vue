@@ -12,11 +12,15 @@ const isAdmin = computed(() => userStore.role === 'admin')
 const close = () => (open.value = false)
 
 // Receipts waiting for review, shown as a badge in the menu.
+// Refreshed at most once a minute while moving between pages (the receipts
+// page keeps it exact on its own).
 const pendingReceipts = useState('bo-pending-receipts', () => 0)
+let pendingLoadedAt = 0
 async function loadPending() {
-  if (!isAdmin.value) return
+  if (!isAdmin.value || Date.now() - pendingLoadedAt < 60_000) return
+  pendingLoadedAt = Date.now()
   try {
-    pendingReceipts.value = (await $axios.get('/club/admin/receipts?status=pending&perPage=1')).data.total
+    pendingReceipts.value = (await $axios.get('/club/admin/receipts?status=pending&countOnly=true')).data.total
   } catch {}
 }
 onMounted(loadPending)

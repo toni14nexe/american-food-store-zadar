@@ -7,6 +7,8 @@ export default defineEventHandler(async event => {
   const page = Math.max(Number(query.page) || 1, 1)
   const perPage = Math.min(Math.max(Number(query.perPage) || 20, 1), 100)
   const where = status ? { status } : {}
+  if (query.countOnly === 'true') return { total: await prisma.receipt.count({ where }), receipts: [] }
+
   const userSelect = { select: { id: true, firstname: true, lastname: true, email: true } }
 
   const [total, receipts] = await Promise.all([
