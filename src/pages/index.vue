@@ -2,6 +2,7 @@
 import heroImage from '~/assets/images/background.jpeg'
 import storyImageLeft from '~/assets/images/dashboard-left.jpg'
 import storyImageRight from '~/assets/images/dashboard-right.jpg'
+import storeEntranceImage from '~/assets/images/store-entrance.jpg'
 import appConfig from '~/appConfig.json'
 import type { ProductListResponse } from '~/types/webshop'
 
@@ -306,8 +307,18 @@ useSchemaOrg([
               <a :href="`mailto:${company.email}`" class="hover:text-white">{{ company.email }}</a>
             </li>
           </ul>
-          <div class="mt-8 overflow-hidden rounded-3xl ring-4 ring-white/10">
-            <AppMapEmbed dark />
+          <div class="mt-8 grid gap-4 sm:grid-cols-5">
+            <img
+              :src="storeEntranceImage"
+              alt="Ulaz u trgovinu American Food Store Zadar u City Galleriji"
+              width="768"
+              height="1024"
+              loading="lazy"
+              class="aspect-[4/3] w-full rounded-3xl object-cover object-[center_30%] ring-4 ring-white/10 sm:col-span-2 sm:aspect-auto sm:h-full"
+            />
+            <div class="overflow-hidden rounded-3xl ring-4 ring-white/10 sm:col-span-3">
+              <AppMapEmbed dark />
+            </div>
           </div>
         </div>
 

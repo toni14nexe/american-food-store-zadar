@@ -214,7 +214,7 @@ const moneyFormat = { style: 'currency', currency: 'EUR', minimumFractionDigits:
 
         <USeparator label="Cijene" />
 
-        <div class="grid gap-5 sm:grid-cols-3">
+        <div class="grid gap-5 sm:grid-cols-2">
           <UFormField label="Cijena" name="price" required>
             <UInputNumber v-model="state.price" :min="0" :step="0.01" :format-options="moneyFormat" class="w-full" />
           </UFormField>

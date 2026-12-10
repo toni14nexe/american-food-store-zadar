@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import appConfig from '~/appConfig.json'
-import topLeft from '~/assets/images/about-us-top-left.jpg'
-import topRight from '~/assets/images/about-us-top-right.jpg'
 import left from '~/assets/images/about-us-left.jpg'
 import right from '~/assets/images/about-us-right.jpg'
+import storeEntrance from '~/assets/images/store-entrance.jpg'
 
 const about = appConfig.aboutUs
 const company = appConfig.companyData
@@ -30,14 +29,22 @@ useSchemaOrg([defineWebPage({ '@type': 'AboutPage' })])
     />
 
     <UContainer class="max-w-7xl py-12 sm:py-16">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <img :src="topLeft" alt="Unutrašnjost trgovine American Food Store Zadar" width="900" height="600" class="aspect-[3/2] w-full rounded-3xl object-cover shadow-lg" />
-        <img :src="topRight" alt="Američki proizvodi na policama trgovine" width="900" height="600" loading="lazy" class="aspect-[3/2] w-full rounded-3xl object-cover shadow-lg" />
-      </div>
-
-      <p class="mx-auto mt-12 max-w-3xl text-center font-serif text-xl leading-relaxed text-highlighted sm:text-2xl">
+      <p class="mx-auto max-w-3xl text-center font-serif text-xl leading-relaxed text-highlighted sm:text-2xl">
         {{ about.secondParagraph }}
       </p>
+
+      <div class="mt-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div class="lg:order-2">
+          <img :src="storeEntrance" alt="Ulaz u trgovinu American Food Store Zadar u City Galleriji" width="768" height="1024" class="aspect-[4/3] w-full rounded-3xl object-cover object-[center_30%] shadow-lg" />
+        </div>
+        <div>
+          <h2 class="text-3xl font-semibold text-highlighted">Naša trgovina</h2>
+          <p class="mt-4 leading-relaxed text-toned">
+            Osim webshopa, čekamo vas i uživo – u City Galleriji (stari dio), {{ company.addressLine3 }}.
+            Prepoznat ćete nas po zvjezdicama na izlogu. Svratite, razgledajte cijelu ponudu i pronađite svoje omiljene američke okuse.
+          </p>
+        </div>
+      </div>
 
       <div class="mt-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <img :src="left" alt="Američke grickalice" width="800" height="600" loading="lazy" class="aspect-[4/3] w-full rounded-3xl object-cover" />
