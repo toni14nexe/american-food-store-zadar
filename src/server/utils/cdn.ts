@@ -17,6 +17,7 @@ const CDN_STALE = 600
 const PUBLIC_PAGES = new Set([
   '/',
   '/webshop',
+  '/najprodavanije',
   '/o-nama',
   '/kontakt',
   '/kolacici',

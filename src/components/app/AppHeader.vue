@@ -37,14 +37,17 @@ const mobileItems = computed<NavigationMenuItem[]>(() =>
 </script>
 
 <template>
-  <div
-    class="hidden bg-brand-900 px-4 py-2 text-center text-sm font-medium text-brand-100 sm:block"
-  >
-    <UIcon name="i-lucide-map-pin" class="me-1 inline size-3.5 align-[-2px]" />
-    City Galleria Zadar, 2. kat
-    <span class="mx-2 text-brand-400">•</span>
+  <div class="bg-brand-900 px-4 py-2 text-center text-xs font-medium text-brand-100 sm:text-sm">
+    <span class="hidden sm:inline">
+      <UIcon name="i-lucide-map-pin" class="me-1 inline size-3.5 align-[-2px]" />
+      City Galleria Zadar, 2. kat
+      <span class="mx-2 text-brand-400">•</span>
+    </span>
     <UIcon name="i-lucide-truck" class="me-1 inline size-3.5 align-[-2px]" />
-    Dostava BoxNow paketomatima diljem Hrvatske
+    <strong class="text-white">Besplatna dostava</strong> u krugu 10 km od Zadra
+    <span class="mx-1.5 hidden text-brand-400 sm:inline">•</span>
+    <br class="sm:hidden" />
+    <span class="whitespace-nowrap">iznad {{ FREE_SHIPPING_FROM }} € besplatno za cijelu Hrvatsku</span>
   </div>
 
   <UHeader

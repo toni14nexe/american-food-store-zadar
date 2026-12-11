@@ -11,6 +11,8 @@ import {
   priceCart,
   type OrderLine
 } from '~/server/utils/order'
+import { shippingCost } from '~/utils/shipping'
+import { awardPoints, calculateReceiptPoints } from '~/server/utils/club'
 
 // Sessions currently being turned into orders by this server instance, so a
 // double submit does not create the order twice.
@@ -26,18 +28,20 @@ export default defineEventHandler(async event => {
   const body = await readBody(event)
   if (typeof body?.sessionId === 'string') return orderFromStripe(body.sessionId)
 
-  const shipping = getShipping(body?.shipping)
+  const buyer = parseBuyer(body?.buyer)
+  const shipping = getShipping(body?.shipping, buyer.buyerZipCode)
   if (!shipping.allowsCash)
     throw createError({ statusCode: 400, message: 'Pouzeće je moguće samo uz osobno preuzimanje' })
 
-  const buyer = parseBuyer(body?.buyer)
   const lines = await priceCart(body?.items)
+  const shippingPrice = shippingCost(shipping, linesTotal(lines))
   return createOrder({
     buyer,
     lines,
     shipping,
+    shippingPrice,
     payment: PAYMENT.cash,
-    totalPrice: linesTotal(lines) + shipping.price
+    totalPrice: linesTotal(lines) + shippingPrice
   })
 })
 
@@ -74,6 +78,12 @@ async function orderFromStripe(sessionId: string) {
       .listLineItems(sessionId, { limit: 100, expand: ['data.price.product'] })
       .autoPagingToArray({ limit: 200 })
 
+    // The shipping line is the only one without a product id.
+    const shippingPrice =
+      items
+        .filter(item => !(item.price?.product as Stripe.Product | undefined)?.metadata?.productId)
+        .reduce((sum, item) => sum + item.amount_total, 0) / 100
+
     const lines: OrderLine[] = items.flatMap(item => {
       const product = item.price?.product as Stripe.Product | undefined
       const productId = product?.metadata?.productId
@@ -93,6 +103,7 @@ async function orderFromStripe(sessionId: string) {
       buyer: parseBuyer(session.metadata),
       lines,
       shipping: getShipping(session.metadata?.shipping),
+      shippingPrice,
       payment: PAYMENT.card,
       totalPrice: (session.amount_total ?? 0) / 100
     })
@@ -100,6 +111,26 @@ async function orderFromStripe(sessionId: string) {
     await stripe.paymentIntents.update(intent.id, {
       metadata: { orderId: order.id, orderNumber: String(order.orderNumber) }
     })
+
+    // A signed-in American Club member earns points for the products paid
+    // (not shipping), like for a receipt from the shop. Runs once per payment:
+    // a repeated request returns the existing order above.
+    const memberId = session.metadata?.clubUserId
+    if (memberId) {
+      const productsTotal = lines.reduce((sum, line) => sum + line.totalPrice, 0)
+      try {
+        const { points } = await calculateReceiptPoints(productsTotal, order.createdAt)
+        await awardPoints(prisma, {
+          userId: memberId,
+          points,
+          type: 'order',
+          description: `Webshop narudžba #${order.orderNumber}`
+        })
+      } catch (error) {
+        // The order is paid and saved; points can still be added by hand.
+        console.error('Club points for order failed:', order.orderNumber, error)
+      }
+    }
     return order
   } finally {
     inProgress.delete(sessionId)

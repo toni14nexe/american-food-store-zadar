@@ -4,7 +4,7 @@ import storyImageLeft from '~/assets/images/dashboard-left.jpg'
 import storyImageRight from '~/assets/images/dashboard-right.jpg'
 import storeEntranceImage from '~/assets/images/store-entrance.jpg'
 import appConfig from '~/appConfig.json'
-import type { ProductListResponse } from '~/types/webshop'
+import type { ProductCategory, ProductListResponse } from '~/types/webshop'
 
 const company = appConfig.companyData
 const categoriesStore = useCategoriesStore()
@@ -17,6 +17,51 @@ const { data: latest, status } = await useFetch<ProductListResponse>(
   }
 )
 
+const { data: bestsellers } = await useFetch<ProductListResponse>('/api/product', {
+  key: 'home-bestseller',
+  query: { perPage: 1, page: 1, bestseller: 'true' }
+})
+
+/** Finds an active category (root or sub-category) by name, ignoring case. */
+function findCategory(name: string, list: ProductCategory[] = categoriesStore.categories): ProductCategory | undefined {
+  const wanted = name.toLocaleLowerCase('hr')
+  for (const category of list) {
+    if (category.name.toLocaleLowerCase('hr') === wanted) return category
+    const child = findCategory(name, category.children ?? [])
+    if (child) return child
+  }
+}
+
+// Highlighted collections; a tile shows only once it has something behind it
+// (bestseller products marked in the backoffice, or a category of that name).
+const highlights = computed(() => {
+  const tiles = [
+    {
+      title: 'Najprodavanije',
+      to: '/najprodavanije',
+      image: bestsellers.value?.products[0]?.images[0] ?? null,
+      icon: 'i-lucide-flame',
+      show: !!bestsellers.value?.total,
+      tone: 'bg-sky-100 text-blue-800'
+    },
+    ...[
+      { name: 'Mystery Box', icon: 'i-lucide-gift', tone: 'bg-pink-100 text-pink-800' },
+      { name: 'Božićni pokloni', icon: 'i-lucide-tree-pine', tone: 'bg-emerald-100 text-emerald-800' }
+    ].map(item => {
+      const category = findCategory(item.name)
+      return {
+        title: category?.name ?? item.name,
+        to: categoryPath(category?.name ?? item.name),
+        image: category?.image ?? null,
+        icon: item.icon,
+        show: !!category,
+        tone: item.tone
+      }
+    })
+  ]
+  return tiles.filter(tile => tile.show)
+})
+
 const faq = [
   {
     label: 'Gdje se nalazi American Food Store Zadar?',
@@ -25,7 +70,7 @@ const faq = [
   {
     label: 'Mogu li američke proizvode naručiti online?',
     content:
-      'Da. Sve proizvode iz ponude možete naručiti kroz naš webshop. Narudžbu šaljemo putem BoxNow paketomata diljem Hrvatske (5 €), a možete je i besplatno preuzeti osobno u trgovini.'
+      'Da. Sve proizvode iz ponude možete naručiti kroz naš webshop. Narudžbu šaljemo putem BoxNow paketomata diljem Hrvatske (5 €, besplatno za narudžbe iznad 40 €). Dostava na adresu u krugu 10 km od Zadra (Zadar, Bibinje, Sukošan, Kožino…) je uvijek besplatna, a narudžbu možete i besplatno preuzeti osobno u trgovini.'
   },
   {
     label: 'Koji su načini plaćanja?',
@@ -56,8 +101,8 @@ const features = [
   },
   {
     icon: 'i-lucide-package',
-    title: 'BoxNow dostava',
-    description: 'Paketomati diljem Hrvatske za samo 5 €.'
+    title: 'Besplatna dostava',
+    description: 'U krugu 10 km od Zadra uvijek, iznad 40 € za cijelu Hrvatsku.'
   },
   {
     icon: 'i-lucide-shield-check',
@@ -151,8 +196,8 @@ useSchemaOrg([
               <UIcon name="i-lucide-truck" class="size-6" />
             </span>
             <span class="text-sm leading-tight">
-              <strong class="block text-highlighted">Dostava 5 €</strong>
-              <span class="text-muted">BoxNow paketomati</span>
+              <strong class="block text-highlighted">Besplatna dostava</strong>
+              <span class="text-muted">do 10 km od Zadra · iznad 40 € cijela HR</span>
             </span>
           </div>
           <div
@@ -176,6 +221,39 @@ useSchemaOrg([
             <h2 class="font-sans text-sm font-bold text-highlighted">{{ feature.title }}</h2>
             <p class="mt-0.5 text-sm text-muted">{{ feature.description }}</p>
           </div>
+        </div>
+      </UContainer>
+    </section>
+
+    <!-- HIGHLIGHTS -->
+    <section v-if="highlights.length" aria-label="Izdvojeno" class="pt-12 sm:pt-16">
+      <UContainer class="max-w-7xl">
+        <div
+          class="grid gap-3 sm:gap-5"
+          :class="highlights.length === 1 ? 'grid-cols-1 sm:max-w-md' : highlights.length === 2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-3'"
+        >
+          <NuxtLink
+            v-for="(tile, index) in highlights"
+            :key="tile.to"
+            :to="tile.to"
+            class="group flex flex-col items-center gap-3 rounded-3xl p-3 transition hover:-translate-y-0.5 hover:shadow-lg sm:gap-4 sm:p-5"
+            :class="[tile.tone, highlights.length === 3 && index === 0 ? 'col-span-2 lg:col-span-1' : '']"
+          >
+            <div class="flex aspect-[16/9] w-full items-center justify-center overflow-hidden rounded-2xl bg-white">
+              <img
+                v-if="tile.image"
+                :src="cldImage(tile.image, 640)"
+                :alt="tile.title"
+                width="640"
+                height="360"
+                loading="lazy"
+                decoding="async"
+                class="size-full object-cover transition duration-500 group-hover:scale-105"
+              />
+              <UIcon v-else :name="tile.icon" class="size-14 opacity-70" />
+            </div>
+            <h2 class="text-center text-xl font-semibold sm:text-3xl">{{ tile.title }}</h2>
+          </NuxtLink>
         </div>
       </UContainer>
     </section>

@@ -15,6 +15,7 @@ type FormState = {
   name: string
   description: string
   available: boolean
+  bestseller: boolean
   price: number
   anchorPrice: number
   discountPriceSwitch: boolean
@@ -28,6 +29,7 @@ const emptyState = (): FormState => ({
   name: '',
   description: '',
   available: true,
+  bestseller: false,
   price: 0,
   anchorPrice: 0,
   discountPriceSwitch: false,
@@ -62,6 +64,7 @@ watch(open, isOpen => {
           name: p.name,
           description: p.description ?? '',
           available: p.available !== false,
+          bestseller: !!p.bestseller,
           price: Number(p.price),
           anchorPrice: Number(p.anchorPrice ?? p.price),
           discountPriceSwitch: !!p.discountPrice,
@@ -192,6 +195,9 @@ const moneyFormat = { style: 'currency', currency: 'EUR', minimumFractionDigits:
               :label="state.available ? 'Dostupan' : 'Nedostupan'"
               class="mt-1.5"
             />
+          </UFormField>
+          <UFormField label="Najprodavanije" name="bestseller" description="Prikazuje proizvod u izdvojenoj kategoriji Najprodavanije na početnoj stranici.">
+            <USwitch v-model="state.bestseller" :label="state.bestseller ? 'Da' : 'Ne'" class="mt-1.5" />
           </UFormField>
         </div>
 

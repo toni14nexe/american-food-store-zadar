@@ -40,6 +40,7 @@ const couponStatus = (c: ClubCoupon) =>
 const entryIcon: Record<string, string> = {
   signup: 'i-lucide-party-popper',
   receipt: 'i-lucide-receipt-text',
+  order: 'i-lucide-shopping-bag',
   birthday: 'i-lucide-cake',
   manual: 'i-lucide-hand-heart',
   redeem: 'i-lucide-gift',

@@ -68,15 +68,26 @@
         "label": "Osobno preuzimanje",
         "description": "Besplatno – City Galleria Zadar, 2. kat",
         "price": 0,
-        "allowsCash": true
+        "allowsCash": true,
+        "zipCodes": []
+      },
+      {
+        "value": "Lokalna dostava",
+        "label": "Besplatna lokalna dostava – Zadar i okolica",
+        "description": "Besplatno na adresu u krugu 10 km – Zadar, Crno, Babindub, Murvica, Briševo, Bibinje, Sukošan, Kožino",
+        "price": 0,
+        "allowsCash": false,
+        "zipCodes": ["23000", "23205", "23206", "23231"]
       },
       {
         "value": "BoxNow",
         "label": "BoxNow paketomat",
         "description": "Dostava u paketomat diljem Hrvatske – 5,00 €",
         "price": 5,
-        "allowsCash": false
+        "allowsCash": false,
+        "zipCodes": []
       }
-    ]
+    ],
+    "freeShippingFrom": 40
   }
 }

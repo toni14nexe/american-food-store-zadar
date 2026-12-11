@@ -48,6 +48,7 @@ export type Product = {
   anchorPrice: number | string
   sold: number
   available: boolean | null
+  bestseller?: boolean
   images: string[]
   videos: string[]
   createdAt: string

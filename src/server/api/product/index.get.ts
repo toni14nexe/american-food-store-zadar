@@ -12,6 +12,7 @@ export default defineEventHandler(async event => {
   const deletedOnly = query.deletedOnly === 'true'
   const search = String(query.search || '').trim()
   const sortBy = String(query.sortBy || 'newest')
+  const bestseller = query.bestseller === 'true'
   // The backoffice needs the full record (the edit form uses the
   // description); the shop's product cards do not.
   const full = query.scope === 'admin'
@@ -20,6 +21,7 @@ export default defineEventHandler(async event => {
     ? { deletedAt: { not: null } }
     : { deletedAt: null }
 
+  if (bestseller) where.bestseller = true
   if (search) where.name = { contains: search, mode: 'insensitive' }
 
   if (categoryName) {
@@ -40,6 +42,7 @@ export default defineEventHandler(async event => {
     discountPrice: true,
     anchorPrice: true,
     available: true,
+    bestseller: full,
     images: true,
     videos: full,
     sold: full,

@@ -243,8 +243,8 @@ useSchemaOrg([
           <ul class="mt-8 grid gap-3 sm:grid-cols-3">
             <li class="rounded-2xl bg-white p-4 ring ring-default">
               <UIcon name="i-lucide-package" class="size-5 text-primary" />
-              <p class="mt-2 text-sm font-semibold text-highlighted">BoxNow dostava</p>
-              <p class="text-xs text-muted">Paketomati diljem Hrvatske – 5 €</p>
+              <p class="mt-2 text-sm font-semibold text-highlighted">Besplatna dostava</p>
+              <p class="text-xs text-muted">Do 10 km od Zadra uvijek, iznad {{ FREE_SHIPPING_FROM }} € cijela Hrvatska</p>
             </li>
             <li class="rounded-2xl bg-white p-4 ring ring-default">
               <UIcon name="i-lucide-store" class="size-5 text-primary" />

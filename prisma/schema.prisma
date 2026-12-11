@@ -64,6 +64,7 @@ model Product {
   anchorPrice       Decimal         @db.Decimal(10, 2)
   sold              Int             @default(0)
   available         Boolean?        @default(true)
+  bestseller        Boolean         @default(false)
   verified          Boolean?        @default(false)
   images            String[]
   videos            String[]
@@ -118,7 +119,7 @@ model PointEntry {
   user        User      @relation("PointOwner", fields: [userId], references: [id])
   points      Int
   remaining   Int       @default(0)
-  type        String // signup | receipt | birthday | manual | redeem | expire
+  type        String // signup | receipt | order | birthday | manual | redeem | expire
   description String
   expiresAt   DateTime?
   receiptId   String?

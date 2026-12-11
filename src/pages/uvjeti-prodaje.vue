@@ -51,7 +51,13 @@ const company = appConfig.companyData
       <li>
         <strong>BoxNow paketomat</strong> – dostava u odabrani paketomat na
         području Republike Hrvatske. Cijena dostave prikazuje se prije potvrde
-        narudžbe.
+        narudžbe; za narudžbe s vrijednošću proizvoda od
+        {{ FREE_SHIPPING_FROM }} € ili više dostava je besplatna.
+      </li>
+      <li>
+        <strong>Besplatna lokalna dostava – Zadar i okolica</strong> – besplatna
+        dostava na adresu za poštanske brojeve 23000 (Zadar, Crno, Babindub,
+        Murvica, Briševo), 23205 (Bibinje), 23206 (Sukošan) i 23231 (Kožino).
       </li>
       <li>
         <strong>Osobno preuzimanje</strong> – besplatno, u trgovini

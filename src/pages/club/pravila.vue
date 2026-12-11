@@ -31,6 +31,7 @@ const s = computed(() => data.value ?? { signupBonus: 100, pointsPerEuro: 10, po
     <ul>
       <li>Za svaki euro potrošen u fizičkoj trgovini American Food Store Zadar član dobiva <strong>{{ s.pointsPerEuro }} bodova</strong> (iznos se zaokružuje na niže na cijeli broj bodova).</li>
       <li>Bodove član ostvaruje predajom fotografije fiskalnog računa u aplikaciji, najkasnije <strong>{{ s.receiptMaxAgeDays }} dana</strong> od kupnje. Bodovi se dodjeljuju nakon što Organizator provjeri račun.</li>
+      <li>Za kupnju u webshopu plaćenu karticom bodovi se dodjeljuju automatski (bez dostave), ako je član pri naručivanju prijavljen u American Club.</li>
       <li>Svaki račun može se predati samo jednom. Računi drugih trgovina, oštećeni, nečitljivi ili prepravljeni računi ne priznaju se.</li>
       <li>Za vrijeme akcija član može dobiti višestruke ili dodatne bodove, prema uvjetima pojedine akcije objavljene u aplikaciji. Kod istodobnog važenja više akcija s množiteljem primjenjuje se najveći množitelj.</li>
       <li v-if="s.birthdayBonus">Član koji je unio datum rođenja dobiva <strong>{{ s.birthdayBonus }} bodova</strong> za rođendan, jednom godišnje.</li>

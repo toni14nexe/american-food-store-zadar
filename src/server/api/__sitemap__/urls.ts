@@ -26,6 +26,7 @@ export default defineSitemapEventHandler(async () => {
   const staticUrls: SitemapUrlInput[] = [
     { loc: '/', changefreq: 'daily', priority: 1 },
     { loc: '/webshop', changefreq: 'daily', priority: 0.9 },
+    { loc: '/najprodavanije', changefreq: 'weekly', priority: 0.8 },
     { loc: '/o-nama', changefreq: 'monthly', priority: 0.6 },
     { loc: '/kontakt', changefreq: 'monthly', priority: 0.7 },
     { loc: '/uvjeti-prodaje', changefreq: 'yearly', priority: 0.3 },

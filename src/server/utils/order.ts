@@ -10,9 +10,9 @@ import {
   validateMobileNumber,
   validateZipCode
 } from '~/utils/validations'
+import { SHIPPING_OPTIONS, shippingAvailableFor, type ShippingOption } from '~/utils/shipping'
 
 export const PAYMENT = appConfig.checkout.payments
-export type ShippingOption = (typeof appConfig.checkout.shipping)[number]
 
 export type Buyer = {
   buyerFullname: string
@@ -37,9 +37,12 @@ export type OrderLine = {
 const round = (n: number) => Math.round(n * 100) / 100
 const bad = (message: string) => createError({ statusCode: 400, message })
 
-export function getShipping(value: unknown): ShippingOption {
-  const option = appConfig.checkout.shipping.find(o => o.value === value)
+/** Finds the shipping option; with a postal code, also checks it serves that address. */
+export function getShipping(value: unknown, zipCode?: string): ShippingOption {
+  const option = SHIPPING_OPTIONS.find(o => o.value === value)
   if (!option) throw bad('Odaberite način dostave')
+  if (zipCode !== undefined && !shippingAvailableFor(option, zipCode))
+    throw bad(`${option.label} nije dostupna za poštanski broj ${zipCode}`)
   return option
 }
 
@@ -117,6 +120,7 @@ export async function createOrder(args: {
   buyer: Buyer
   lines: OrderLine[]
   shipping: ShippingOption
+  shippingPrice: number
   payment: string
   totalPrice: number
 }) {
@@ -131,14 +135,19 @@ export async function createOrder(args: {
     }
   })
 
-  await sendOrderEmail(order, args.lines, args.shipping).catch(error =>
+  await sendOrderEmail(order, args.lines, args.shipping, args.shippingPrice).catch(error =>
     // The order exists (and may be paid); a mail outage must not lose it.
     console.error('Order email failed:', order.orderNumber, error)
   )
   return order
 }
 
-async function sendOrderEmail(order: any, lines: OrderLine[], shipping: ShippingOption) {
+async function sendOrderEmail(
+  order: any,
+  lines: OrderLine[],
+  shipping: ShippingOption,
+  shippingPrice: number
+) {
   const company = appConfig.companyData
   const items = lines
     .map(
@@ -177,7 +186,7 @@ async function sendOrderEmail(order: any, lines: OrderLine[], shipping: Shipping
       <p>Adresa: ${[company.addressLine1, company.addressLine2, company.addressLine3].filter(Boolean).map(esc).join(', ')}</p>
       <p>Država: ${esc(company.country)}</p>
       <br/>
-      <b><p>Dostava: ${esc(shipping.label)}${shipping.price ? ` - ${shipping.price.toFixed(2)} €` : ''}</p></b>
+      <b><p>Dostava: ${esc(shipping.label)}${shippingPrice ? ` - ${shippingPrice.toFixed(2)} €` : ' - besplatno'}</p></b>
       <b><p>Plaćanje: ${esc(order.payment)}</p></b>
       <br/>
       <b><p>Narudžba</p></b>

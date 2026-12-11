@@ -3,6 +3,8 @@ import type { ProductListResponse } from '~/types/webshop'
 
 const props = defineProps<{
   categoryName?: string
+  /** Only products marked as bestsellers in the backoffice. */
+  bestseller?: boolean
 }>()
 
 const PER_PAGE = 12
@@ -27,12 +29,13 @@ const sortBy = computed({
 })
 
 const { data, status, error } = await useFetch<ProductListResponse>('/api/product', {
-  key: `listing-${props.categoryName ?? 'all'}`,
+  key: `listing-${props.bestseller ? 'bestseller' : (props.categoryName ?? 'all')}`,
   query: computed(() => ({
     page: page.value,
     perPage: PER_PAGE,
     sortBy: sortBy.value,
-    categoryName: props.categoryName || undefined
+    categoryName: props.categoryName || undefined,
+    bestseller: props.bestseller ? 'true' : undefined
   }))
 })
 

@@ -21,6 +21,7 @@ export default defineEventHandler(async event => {
         description: body.description,
         price: body.price,
         available: body.available,
+        bestseller: body.bestseller === true,
         images: body.images || [],
         videos: body.videos || [],
         productCategoryId: body.productCategoryId,

@@ -18,10 +18,17 @@ type CheckoutForm = {
 
 import appConfig from '~/appConfig.json'
 
-const SHIPPING_OPTIONS = appConfig.checkout.shipping
 const PAYMENT = appConfig.checkout.payments
 
 const { $axios } = useNuxtApp()
+const userStore = useUserStore()
+const { data: clubSettings } = useFetch<{ pointsPerEuro: number }>('/api/club/settings', {
+  key: 'club-settings',
+  server: false,
+  lazy: true
+})
+// Base points only; club promotions can add more when the order is paid.
+const clubPoints = computed(() => Math.floor(cart.total * (clubSettings.value?.pointsPerEuro ?? 10)))
 const cart = useCartStore()
 const toast = useToast()
 const submitting = ref(false)
@@ -39,9 +46,33 @@ const state = reactive<CheckoutForm>({
   payment: ''
 })
 
-const shippingPrice = computed(
-  () => SHIPPING_OPTIONS.find(o => o.value === state.shipping)?.price ?? 0
+const selectedShipping = computed(() => SHIPPING_OPTIONS.find(o => o.value === state.shipping))
+const shippingPrice = computed(() =>
+  selectedShipping.value ? shippingCost(selectedShipping.value, cart.total) : 0
 )
+
+// Options limited to some postal codes (local delivery) can be picked only
+// once the address matches; paid options show when they become free.
+const shippingItems = computed(() =>
+  SHIPPING_OPTIONS.map(option => {
+    const available = shippingAvailableFor(option, state.buyerZipCode)
+    const free = option.price > 0 && shippingCost(option, cart.total) === 0
+    return {
+      value: option.value,
+      label: option.label,
+      disabled: !available,
+      description: !available
+        ? `Samo za poštanske brojeve ${option.zipCodes.join(', ')}`
+        : free
+          ? `Besplatno – narudžba iznad ${formatPrice(FREE_SHIPPING_FROM)}`
+          : option.description
+    }
+  })
+)
+
+watch(shippingItems, items => {
+  if (items.find(item => item.value === state.shipping)?.disabled) state.shipping = ''
+})
 const grandTotal = computed(() =>
   Number((cart.total + shippingPrice.value).toFixed(2))
 )
@@ -52,7 +83,7 @@ const paymentOptions = computed(() => [
     label: 'Karticom – jednokratno',
     description: 'Visa, Mastercard, Maestro… putem sigurnog Stripe plaćanja'
   },
-  ...(SHIPPING_OPTIONS.find(o => o.value === state.shipping)?.allowsCash
+  ...(selectedShipping.value?.allowsCash
     ? [{ value: PAYMENT.cash, label: 'Pouzećem', description: 'Plaćanje pri preuzimanju u trgovini' }]
     : [])
 ])
@@ -181,8 +212,11 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutForm>) {
           </h2>
         </template>
         <UFormField name="shipping">
-          <URadioGroup v-model="state.shipping" :items="SHIPPING_OPTIONS" variant="card" class="w-full" :ui="{ fieldset: 'grid gap-3 sm:grid-cols-2' }" />
+          <URadioGroup v-model="state.shipping" :items="shippingItems" variant="card" class="w-full" :ui="{ fieldset: 'grid gap-3 sm:grid-cols-2' }" />
         </UFormField>
+        <p v-if="cart.total < FREE_SHIPPING_FROM && selectedShipping?.price !== 0" class="mt-3 text-sm text-muted">
+          Dodajte još {{ formatPrice(FREE_SHIPPING_FROM - cart.total) }} za besplatnu dostavu diljem Hrvatske.
+        </p>
       </UCard>
 
       <UCard>
@@ -230,6 +264,17 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutForm>) {
           <dd class="text-xl font-bold text-highlighted">{{ formatPrice(grandTotal) }}</dd>
         </div>
       </dl>
+      <div class="mt-5 flex gap-3 rounded-xl bg-secondary/10 p-3 text-sm">
+        <UIcon name="i-lucide-star" class="mt-0.5 size-4 shrink-0 text-secondary" />
+        <p v-if="userStore.isLoggedIn" class="text-toned">
+          Kao član <strong>American Cluba</strong> za ovu narudžbu dobivate
+          <strong class="text-highlighted">{{ clubPoints }} bodova</strong> (plaćanje karticom).
+        </p>
+        <p v-else class="text-toned">
+          <NuxtLink :to="{ path: '/club/prijava', query: { redirect: '/kosarica' } }" class="font-semibold text-highlighted underline">Prijavite se u American Club</NuxtLink>
+          i za ovu narudžbu dobijte {{ clubPoints }} bodova.
+        </p>
+      </div>
       <template #footer>
         <div class="space-y-3">
           <UButton

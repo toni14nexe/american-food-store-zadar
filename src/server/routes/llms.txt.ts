@@ -44,7 +44,7 @@ export default defineEventHandler(async event => {
     `- Telefon: ${company.telephone}`,
     `- Email: ${company.email}`,
     `- Webshop: ${base}/webshop`,
-    '- Dostava: BoxNow paketomati diljem Hrvatske (5,00 €) ili besplatno osobno preuzimanje u trgovini',
+    '- Dostava: BoxNow paketomati diljem Hrvatske (5,00 €, besplatno za narudžbe od 40 € naviše), besplatna dostava na adresu u Zadru i okolici (poštanski brojevi 23000, 23205, 23206, 23231) ili besplatno osobno preuzimanje u trgovini',
     '- Plaćanje: kartice (Visa, Mastercard, Maestro…) putem Stripea; pouzećem pri osobnom preuzimanju',
     '- Jezik stranice: hrvatski; cijene u eurima s PDV-om',
     '',

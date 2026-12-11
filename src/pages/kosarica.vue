@@ -77,8 +77,21 @@ function goTo(value: number) {
                 <dd class="text-xl font-bold text-highlighted">{{ formatPrice(cart.total) }}</dd>
               </div>
             </dl>
+            <div class="mt-4 rounded-xl bg-muted/60 p-3 text-sm">
+              <p v-if="cart.total >= FREE_SHIPPING_FROM" class="flex items-center gap-2 font-semibold text-success">
+                <UIcon name="i-lucide-party-popper" class="size-4 shrink-0" />
+                Ostvarili ste besplatnu dostavu!
+              </p>
+              <template v-else>
+                <p class="text-toned">
+                  Još <strong class="text-highlighted">{{ formatPrice(FREE_SHIPPING_FROM - cart.total) }}</strong>
+                  do besplatne dostave diljem Hrvatske.
+                </p>
+                <UProgress :model-value="cart.total" :max="FREE_SHIPPING_FROM" size="sm" class="mt-2" />
+              </template>
+            </div>
             <p class="mt-3 text-xs text-muted">
-              Dostava se obračunava u sljedećem koraku (osobno preuzimanje je besplatno).
+              Osobno preuzimanje i dostava u krugu 10 km od Zadra uvijek su besplatni.
             </p>
             <UButton
               size="xl"
