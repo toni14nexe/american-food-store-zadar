@@ -37,7 +37,7 @@ function findCategory(name: string, list: ProductCategory[] = categoriesStore.ca
 const highlights = computed(() => {
   const tiles = [
     {
-      title: 'Najprodavanije',
+      title: 'NAJPRODAVANIJE',
       to: '/najprodavanije',
       image: bestsellers.value?.products[0]?.images[0] ?? null,
       icon: 'i-lucide-flame',

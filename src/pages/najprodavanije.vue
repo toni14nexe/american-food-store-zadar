@@ -18,11 +18,11 @@ useSchemaOrg([defineWebPage({ '@type': 'CollectionPage', name: 'Najprodavanije' 
   <div>
     <AppPageHeader
       eyebrow="Izdvojeno"
-      title="Najprodavanije"
+      title="NAJPRODAVANIJE"
       :description="description"
       :breadcrumbs="[
         { label: 'Trgovina', to: '/webshop' },
-        { label: 'Najprodavanije', to: '/najprodavanije' }
+        { label: 'NAJPRODAVANIJE', to: '/najprodavanije' }
       ]"
     />
 
