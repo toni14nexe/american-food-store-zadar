@@ -13,7 +13,7 @@ const page = computed(() => Number(route.query.page) || 1)
 
 const description = computed(
   () =>
-    `${name.value} iz Amerike – pogledajte ponudu kategorije ${name.value} u American Food Store Zadar. Kupnja online uz BoxNow dostavu ili u trgovini u City Galleriji.`
+    `${name.value} iz Amerike – pogledajte ponudu kategorije ${name.value} u American Food Store Zadar. Kupnja online uz dostavu BoxNow paketomatom ili poštom te u trgovini u City Galleriji.`
 )
 
 useSeoMeta({

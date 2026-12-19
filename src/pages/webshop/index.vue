@@ -3,7 +3,7 @@ const route = useRoute()
 const page = computed(() => Number(route.query.page) || 1)
 
 const description =
-  'Webshop s originalnim američkim slatkišima, grickalicama, pićima i umacima. Naručite online uz dostavu BoxNow paketomatima ili preuzmite u trgovini u Zadru.'
+  'Webshop s originalnim američkim slatkišima, grickalicama, pićima i umacima. Naručite online uz dostavu BoxNow paketomatima ili poštom, ili preuzmite u trgovini u Zadru.'
 
 useSeoMeta({
   title: () => (page.value > 1 ? `Trgovina – stranica ${page.value}` : 'Trgovina – američki proizvodi online'),

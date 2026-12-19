@@ -70,7 +70,7 @@ const faq = [
   {
     label: 'Mogu li američke proizvode naručiti online?',
     content:
-      'Da. Sve proizvode iz ponude možete naručiti kroz naš webshop. Narudžbu šaljemo putem BoxNow paketomata diljem Hrvatske (5 €, besplatno za narudžbe iznad 40 €). Dostava na adresu u krugu 10 km od Zadra (Zadar, Bibinje, Sukošan, Kožino…) je uvijek besplatna, a narudžbu možete i besplatno preuzeti osobno u trgovini.'
+      'Da. Sve proizvode iz ponude možete naručiti kroz naš webshop. Narudžbu šaljemo diljem Hrvatske putem BoxNow paketomata (5 €) ili poštom na vašu adresu, a za narudžbe od 40 € naviše dostava je besplatna. Dostava na adresu u krugu 10 km od Zadra (Zadar, Bibinje, Sukošan, Kožino…) je uvijek besplatna, a narudžbu možete i besplatno preuzeti osobno u trgovini.'
   },
   {
     label: 'Koji su načini plaćanja?',
@@ -151,7 +151,7 @@ useSchemaOrg([
           <p class="mt-6 max-w-xl text-lg leading-relaxed text-toned">
             {{ appConfig.dashboard.mainParagraph }} Kultne grickalice, slatkiši i
             pića – u trgovini u City Galleriji ili online uz dostavu BoxNow
-            paketomatima.
+            paketomatima ili poštom.
           </p>
           <div class="mt-8 flex flex-wrap gap-3">
             <UButton

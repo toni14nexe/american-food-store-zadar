@@ -55,6 +55,12 @@ const company = appConfig.companyData
         {{ FREE_SHIPPING_FROM }} € ili više dostava je besplatna.
       </li>
       <li>
+        <strong>Dostava poštom</strong> – dostava na adresu kupca na području
+        Republike Hrvatske, uz plaćanje isključivo karticom. Cijena dostave
+        prikazuje se prije potvrde narudžbe; za narudžbe s vrijednošću proizvoda
+        od {{ FREE_SHIPPING_FROM }} € ili više dostava je besplatna.
+      </li>
+      <li>
         <strong>Besplatna lokalna dostava – Zadar i okolica</strong> – besplatna
         dostava na adresu za poštanske brojeve 23000 (Zadar, Crno, Babindub,
         Murvica, Briševo), 23205 (Bibinje), 23206 (Sukošan) i 23231 (Kožino).

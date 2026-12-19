@@ -9,7 +9,8 @@ const processors = [
   { name: 'Cloudinary Ltd. (SAD/Izrael)', role: 'pohrana fotografija računa predanih u American Clubu i slika proizvoda' },
   { name: 'Zoho Corporation B.V. (Nizozemska)', role: 'poslužitelj elektroničke pošte (potvrde narudžbi, kontakt)' },
   { name: 'Stripe Payments Europe Ltd. (Irska)', role: 'obrada plaćanja karticom' },
-  { name: 'BOX NOW (Hrvatska)', role: 'dostava u paketomate, ako odaberete tu dostavu' }
+  { name: 'BOX NOW (Hrvatska)', role: 'dostava u paketomate, ako odaberete tu dostavu' },
+  { name: 'HP – Hrvatska pošta d.d. (Hrvatska)', role: 'dostava poštom na adresu, ako odaberete tu dostavu' }
 ]
 </script>
 
