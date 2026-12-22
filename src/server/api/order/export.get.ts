@@ -49,6 +49,8 @@ export default defineEventHandler(async event => {
         <Placanje>${escapeXml(order.payment)}</Placanje>
         <Dostava>${escapeXml(order.shipping)}</Dostava>
         <Ukupno>${escapeXml(order.totalPrice)}</Ukupno>
+        <KodPopusta>${escapeXml(order.discountCode ?? '')}</KodPopusta>
+        <Popust>${escapeXml(order.discountAmount ?? '')}</Popust>
         <Opis>${escapeXml(order.description ?? '')}</Opis>
         <Vrijeme>${escapeXml(order.createdAt.toISOString())}</Vrijeme>
         <Proizvod>${escapeXml(item.name)}</Proizvod>
@@ -72,6 +74,8 @@ export default defineEventHandler(async event => {
         <Placanje>${escapeXml(order.payment)}</Placanje>
         <Dostava>${escapeXml(order.shipping)}</Dostava>
         <Ukupno>${escapeXml(order.totalPrice)}</Ukupno>
+        <KodPopusta>${escapeXml(order.discountCode ?? '')}</KodPopusta>
+        <Popust>${escapeXml(order.discountAmount ?? '')}</Popust>
         <Opis>${escapeXml(order.description ?? '')}</Opis>
         <Vrijeme>${escapeXml(order.createdAt.toISOString())}</Vrijeme>
       </Narudzba>`

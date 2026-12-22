@@ -66,6 +66,10 @@ useSeoMeta({ title: 'Narudžba', robots: 'noindex, nofollow' })
           </li>
         </ul>
         <template #footer>
+          <div v-if="order.discountCode" class="mb-2 flex justify-between text-sm">
+            <span class="text-muted">Popust (kod {{ order.discountCode }})</span>
+            <span class="font-semibold text-success">−{{ formatPrice(order.discountAmount) }}</span>
+          </div>
           <div class="flex justify-between text-lg">
             <span class="font-bold text-highlighted">Ukupno</span>
             <span class="font-bold text-highlighted">{{ formatPrice(order.totalPrice) }}</span>

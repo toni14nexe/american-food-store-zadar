@@ -35,6 +35,7 @@ const links = computed<NavigationMenuItem[][]>(() => {
       { label: 'Proizvodi', icon: 'i-lucide-package', to: '/backoffice/proizvodi', onSelect: close },
       { label: 'Kategorije', icon: 'i-lucide-tags', to: '/backoffice/kategorije', onSelect: close },
       { label: 'Narudžbe', icon: 'i-lucide-receipt-text', to: '/backoffice/narudzbe', onSelect: close },
+      { label: 'Kodovi za popust', icon: 'i-lucide-badge-percent', to: '/backoffice/popusti', onSelect: close },
       { label: 'American Club', type: 'label' },
       { label: 'Pregled', icon: 'i-lucide-chart-line', to: '/backoffice/club', exact: true, onSelect: close },
       {

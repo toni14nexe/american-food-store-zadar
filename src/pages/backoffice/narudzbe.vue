@@ -122,6 +122,15 @@ async function exportXml() {
         </template>
         <template #totalPrice-cell="{ row }">
           <span class="font-semibold">{{ formatPrice(row.original.totalPrice) }}</span>
+          <UBadge
+            v-if="row.original.discountCode"
+            :label="row.original.discountCode"
+            icon="i-lucide-badge-percent"
+            color="success"
+            variant="subtle"
+            size="sm"
+            class="ms-2"
+          />
         </template>
         <template #payment-cell="{ row }">
           <UBadge
@@ -173,6 +182,10 @@ async function exportXml() {
               <p class="font-semibold">{{ formatPrice(item.totalPrice) }}</p>
             </li>
           </ul>
+          <p v-if="selected.discountCode" class="mt-3 flex justify-between text-success">
+            <span>Kod za popust <strong>{{ selected.discountCode }}</strong></span>
+            <span class="font-semibold">−{{ formatPrice(selected.discountAmount) }}</span>
+          </p>
           <p class="mt-3 flex justify-between text-base font-bold">
             <span>Ukupno</span><span>{{ formatPrice(selected.totalPrice) }}</span>
           </p>

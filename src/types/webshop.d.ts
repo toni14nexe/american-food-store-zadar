@@ -5,6 +5,8 @@ export type OrderItem = {
   price: number
   quantity: number
   totalPrice: number
+  /** Unit price before a discount code. */
+  originalPrice?: number
 }
 
 export type Order = {
@@ -21,6 +23,8 @@ export type Order = {
   description?: string | null
   payment: string
   shipping: string
+  discountCode?: string | null
+  discountAmount?: number | string | null
   list: OrderItem[]
   createdAt: string
   deletedAt?: string | null

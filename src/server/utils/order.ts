@@ -10,6 +10,7 @@ import {
   validateMobileNumber,
   validateZipCode
 } from '~/utils/validations'
+import { countDiscountUse } from '~/server/utils/discount'
 import { SHIPPING_OPTIONS, shippingAvailableFor, type ShippingOption } from '~/utils/shipping'
 
 export const PAYMENT = appConfig.checkout.payments
@@ -32,7 +33,11 @@ export type OrderLine = {
   quantity: number
   totalPrice: number
   image?: string
+  /** Unit price before a discount code, when one was used. */
+  originalPrice?: number
 }
+
+export type OrderDiscount = { code: string; percent?: number; amount: number }
 
 const round = (n: number) => Math.round(n * 100) / 100
 const bad = (message: string) => createError({ statusCode: 400, message })
@@ -123,6 +128,7 @@ export async function createOrder(args: {
   shippingPrice: number
   payment: string
   totalPrice: number
+  discount?: OrderDiscount | null
 }) {
   const order = await prisma.order.create({
     data: {
@@ -131,9 +137,12 @@ export async function createOrder(args: {
       list: args.lines,
       totalPrice: args.totalPrice,
       shipping: args.shipping.value,
-      payment: args.payment
+      payment: args.payment,
+      discountCode: args.discount?.code ?? null,
+      discountAmount: args.discount?.amount ?? null
     }
   })
+  if (args.discount) await countDiscountUse(args.discount.code)
 
   await sendOrderEmail(order, args.lines, args.shipping, args.shippingPrice).catch(error =>
     // The order exists (and may be paid); a mail outage must not lose it.
@@ -156,7 +165,7 @@ async function sendOrderEmail(
         <p><b>${esc(item.name)}</b></p>
         ${item.image ? `<img src="${esc(item.image)}" alt="" width="120" style="margin-top:5px;"/>` : ''}
         <p>Količina: ${item.quantity}</p>
-        <p>Cijena: ${item.price.toFixed(2)} €</p>
+        <p>Cijena: ${item.price.toFixed(2)} €${item.originalPrice && item.originalPrice !== item.price ? ` <s style="color:#888">${item.originalPrice.toFixed(2)} €</s>` : ''}</p>
         <p>Ukupno: ${item.totalPrice.toFixed(2)} €</p>
       </div>`
     )
@@ -191,6 +200,7 @@ async function sendOrderEmail(
       <br/>
       <b><p>Narudžba</p></b>
       ${items}
+      ${order.discountCode ? `<p>Kod za popust ${esc(order.discountCode)}: -${Number(order.discountAmount ?? 0).toFixed(2)} €</p>` : ''}
       <b><p>Ukupna cijena: ${Number(order.totalPrice).toFixed(2)} €</p></b>
       <br/>
       <a href="${esc(`${process.env.APP_BASE_URL}/narudzba/${order.id}`)}">Narudžba dostupna ovdje</a>`

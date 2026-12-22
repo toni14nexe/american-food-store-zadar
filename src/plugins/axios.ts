@@ -28,7 +28,7 @@ export default defineNuxtPlugin(nuxtApp => {
   }
 
   // These endpoints answer with messages written for the visitor.
-  const CUSTOMER_FACING = ['/order', '/checkout', '/contact/email', '/club/']
+  const CUSTOMER_FACING = ['/order', '/checkout', '/contact/email', '/club/', '/discount/']
 
   // Reads are retried a couple of times on network errors and on the
   // "temporarily unavailable" answers a cold or busy server can give.

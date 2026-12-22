@@ -32,7 +32,8 @@ const PUBLIC_PAGES = new Set([
   '/api/categories',
   '/api/product',
   '/api/search',
-  '/api/cjenik.xml'
+  '/api/cjenik.xml',
+  '/api/discount/banner'
 ])
 
 function isCacheablePath(path: string) {

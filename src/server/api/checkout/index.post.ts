@@ -3,6 +3,7 @@ import appConfig from '~/appConfig.json'
 import { useStripe, SESSION_SOURCE } from '~/server/utils/stripe'
 import { getShipping, linesTotal, parseBuyer, priceCart } from '~/server/utils/order'
 import { shippingCost } from '~/utils/shipping'
+import { discountCart } from '~/server/utils/discount'
 import { loadAuthAccount, verifyAuthToken } from '~/server/utils/auth'
 
 /** The signed-in, verified American Club member placing the order, if any. */
@@ -22,7 +23,7 @@ export default defineEventHandler(async event => {
   const body = await readBody(event)
   const buyer = parseBuyer(body?.buyer)
   const shipping = getShipping(body?.shipping, buyer.buyerZipCode)
-  const lines = await priceCart(body?.items)
+  const { lines, discount } = await discountCart(await priceCart(body?.items), body?.discountCode)
   const shippingPrice = shippingCost(shipping, linesTotal(lines))
   const base = process.env.APP_BASE_URL
   const memberId = await clubMemberId(
@@ -43,7 +44,10 @@ export default defineEventHandler(async event => {
           product_data: {
             name: line.name,
             images: line.image ? [line.image] : undefined,
-            metadata: { productId: line.id }
+            metadata: {
+              productId: line.id,
+              ...(line.originalPrice ? { originalPrice: String(line.originalPrice) } : {})
+            }
           }
         }
       })),
@@ -62,8 +66,18 @@ export default defineEventHandler(async event => {
       source: SESSION_SOURCE,
       shipping: shipping.value,
       ...buyer,
-      ...(memberId ? { clubUserId: memberId } : {})
+      ...(memberId ? { clubUserId: memberId } : {}),
+      ...(discount ? { discountCode: discount.code } : {})
     },
+    ...(discount
+      ? {
+          custom_text: {
+            submit: {
+              message: `Cijene proizvoda uključuju popust ${discount.percent}% (kod ${discount.code}, −${discount.amount.toFixed(2).replace('.', ',')} €).`
+            }
+          }
+        }
+      : {}),
     payment_intent_data: { description: `${appConfig.title} – ${buyer.buyerFullname}` },
     success_url: `${base}/check-stripe-payment?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/kosarica`

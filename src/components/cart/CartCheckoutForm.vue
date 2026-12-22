@@ -28,7 +28,7 @@ const { data: clubSettings } = useFetch<{ pointsPerEuro: number }>('/api/club/se
   lazy: true
 })
 // Base points only; club promotions can add more when the order is paid.
-const clubPoints = computed(() => Math.floor(cart.total * (clubSettings.value?.pointsPerEuro ?? 10)))
+const clubPoints = computed(() => Math.floor(cart.payable * (clubSettings.value?.pointsPerEuro ?? 10)))
 const cart = useCartStore()
 const toast = useToast()
 const submitting = ref(false)
@@ -48,7 +48,7 @@ const state = reactive<CheckoutForm>({
 
 const selectedShipping = computed(() => SHIPPING_OPTIONS.find(o => o.value === state.shipping))
 const shippingPrice = computed(() =>
-  selectedShipping.value ? shippingCost(selectedShipping.value, cart.total) : 0
+  selectedShipping.value ? shippingCost(selectedShipping.value, cart.payable) : 0
 )
 
 // Options limited to some postal codes (local delivery) can be picked only
@@ -56,7 +56,7 @@ const shippingPrice = computed(() =>
 const shippingItems = computed(() =>
   SHIPPING_OPTIONS.map(option => {
     const available = shippingAvailableFor(option, state.buyerZipCode)
-    const free = option.price > 0 && shippingCost(option, cart.total) === 0
+    const free = option.price > 0 && shippingCost(option, cart.payable) === 0
     return {
       value: option.value,
       label: option.label,
@@ -74,7 +74,7 @@ watch(shippingItems, items => {
   if (items.find(item => item.value === state.shipping)?.disabled) state.shipping = ''
 })
 const grandTotal = computed(() =>
-  Number((cart.total + shippingPrice.value).toFixed(2))
+  Number((cart.payable + shippingPrice.value).toFixed(2))
 )
 
 const paymentOptions = computed(() => [
@@ -128,9 +128,27 @@ function orderPayload() {
   return {
     shipping,
     buyer: { ...buyer, buyerEmail: buyer.buyerEmail.trim() },
-    items: cart.items.map(item => ({ id: item.id, quantity: item.quantity }))
+    items: cart.items.map(item => ({ id: item.id, quantity: item.quantity })),
+    // Only sent while the cart reaches the code's minimum, as shown above.
+    discountCode: cart.discountAmount ? cart.discount?.code : undefined
   }
 }
+
+// A code saved earlier (or from the site banner) may have expired or been
+// used up since: check it again before the buyer sees the totals.
+onMounted(async () => {
+  const saved = cart.discount
+  if (!saved) return
+  try {
+    // Being under the code's minimum is not an error here: the discount field
+    // says how much is missing, and the code applies once the cart reaches it.
+    const total = Math.max(cart.total, saved.minAmount ?? 0)
+    const { data } = await $axios.post('/discount/check', { code: saved.code, total })
+    cart.setDiscount(data)
+  } catch {
+    cart.setDiscount(null) // expired or used up; the axios plugin has said why
+  }
+})
 
 async function onSubmit(_event: FormSubmitEvent<CheckoutForm>) {
   if (cart.isEmpty) return
@@ -214,8 +232,8 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutForm>) {
         <UFormField name="shipping">
           <URadioGroup v-model="state.shipping" :items="shippingItems" variant="card" class="w-full" :ui="{ fieldset: 'grid gap-3 sm:grid-cols-2' }" />
         </UFormField>
-        <p v-if="cart.total < FREE_SHIPPING_FROM && selectedShipping?.price !== 0" class="mt-3 text-sm text-muted">
-          Dodajte još {{ formatPrice(FREE_SHIPPING_FROM - cart.total) }} za besplatnu dostavu diljem Hrvatske.
+        <p v-if="cart.payable < FREE_SHIPPING_FROM && selectedShipping?.price !== 0" class="mt-3 text-sm text-muted">
+          Dodajte još {{ formatPrice(FREE_SHIPPING_FROM - cart.payable) }} za besplatnu dostavu diljem Hrvatske.
         </p>
       </UCard>
 
@@ -248,10 +266,15 @@ async function onSubmit(_event: FormSubmitEvent<CheckoutForm>) {
       </template>
       <CartItems readonly />
       <USeparator class="my-5" />
+      <CartDiscountField class="mb-4" />
       <dl class="space-y-2 text-sm">
         <div class="flex justify-between">
           <dt class="text-muted">Proizvodi</dt>
           <dd class="font-semibold">{{ formatPrice(cart.total) }}</dd>
+        </div>
+        <div v-if="cart.discountAmount" class="flex justify-between">
+          <dt class="text-muted">Popust {{ cart.discount?.percent }}% ({{ cart.discount?.code }})</dt>
+          <dd class="font-semibold text-success">−{{ formatPrice(cart.discountAmount) }}</dd>
         </div>
         <div class="flex justify-between">
           <dt class="text-muted">Dostava</dt>

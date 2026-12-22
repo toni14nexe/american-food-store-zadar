@@ -18,7 +18,16 @@ type AddableProduct = {
   url?: string
 }
 
+/** A webshop discount code as /api/discount/check returns it. */
+export type CartDiscount = {
+  code: string
+  percent: number
+  minAmount: number | null
+  validTo: string
+}
+
 const STORAGE_KEY = 'cart'
+const DISCOUNT_KEY = 'cartDiscount'
 
 function round(value: number) {
   return Math.round(value * 100) / 100
@@ -27,6 +36,35 @@ function round(value: number) {
 export const useCartStore = defineStore('cart', () => {
   const items = ref<CartItem[]>([])
   const hydrated = ref(false)
+  const discount = ref<CartDiscount | null>(null)
+
+  /** Minimum order the code needs that the cart does not reach yet, else 0. */
+  const discountMissing = computed(() => {
+    const min = discount.value?.minAmount
+    return min && total.value < min ? round(min - total.value) : 0
+  })
+
+  // Same rounding as the server (server/utils/discount.ts): unit prices are
+  // discounted and rounded to the cent, then multiplied.
+  const discountAmount = computed(() => {
+    const d = discount.value
+    if (!d || discountMissing.value) return 0
+    const after = items.value.reduce(
+      (sum, item) => sum + round(round((item.price * (100 - d.percent)) / 100) * item.quantity),
+      0
+    )
+    return round(total.value - after)
+  })
+
+  /** Products total the buyer pays, after the discount code. */
+  const payable = computed(() => round(total.value - discountAmount.value))
+
+  function setDiscount(value: CartDiscount | null) {
+    discount.value = value
+    if (!import.meta.client) return
+    if (value) localStorage.setItem(DISCOUNT_KEY, JSON.stringify(value))
+    else localStorage.removeItem(DISCOUNT_KEY)
+  }
 
   const count = computed(() =>
     items.value.reduce((sum, item) => sum + item.quantity, 0)
@@ -51,6 +89,12 @@ export const useCartStore = defineStore('cart', () => {
         : []
     } catch {
       items.value = []
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(DISCOUNT_KEY) || 'null') as CartDiscount | null
+      setDiscount(saved?.code && new Date(saved.validTo).getTime() > Date.now() ? saved : null)
+    } catch {
+      setDiscount(null)
     }
     hydrated.value = true
   }
@@ -86,9 +130,11 @@ export const useCartStore = defineStore('cart', () => {
     persist()
   }
 
+  /** Empties the cart; a discount code goes with it. */
   function clear() {
     items.value = []
     persist()
+    setDiscount(null)
   }
 
   return {
@@ -97,6 +143,11 @@ export const useCartStore = defineStore('cart', () => {
     count,
     total,
     isEmpty,
+    discount,
+    discountMissing,
+    discountAmount,
+    payable,
+    setDiscount,
     hydrate,
     add,
     setQuantity,

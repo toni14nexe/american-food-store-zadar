@@ -72,22 +72,27 @@ function goTo(value: number) {
                 <dt class="text-muted">Broj artikala</dt>
                 <dd class="font-semibold">{{ cart.count }}</dd>
               </div>
+              <div v-if="cart.discountAmount" class="flex justify-between text-sm">
+                <dt class="text-muted">Popust ({{ cart.discount?.code }})</dt>
+                <dd class="font-semibold text-success">−{{ formatPrice(cart.discountAmount) }}</dd>
+              </div>
               <div class="flex justify-between border-t border-default pt-3">
                 <dt class="font-bold text-highlighted">Međuzbroj</dt>
-                <dd class="text-xl font-bold text-highlighted">{{ formatPrice(cart.total) }}</dd>
+                <dd class="text-xl font-bold text-highlighted">{{ formatPrice(cart.payable) }}</dd>
               </div>
             </dl>
+            <CartDiscountField class="mt-4" />
             <div class="mt-4 rounded-xl bg-muted/60 p-3 text-sm">
-              <p v-if="cart.total >= FREE_SHIPPING_FROM" class="flex items-center gap-2 font-semibold text-success">
+              <p v-if="cart.payable >= FREE_SHIPPING_FROM" class="flex items-center gap-2 font-semibold text-success">
                 <UIcon name="i-lucide-party-popper" class="size-4 shrink-0" />
                 Ostvarili ste besplatnu dostavu!
               </p>
               <template v-else>
                 <p class="text-toned">
-                  Još <strong class="text-highlighted">{{ formatPrice(FREE_SHIPPING_FROM - cart.total) }}</strong>
+                  Još <strong class="text-highlighted">{{ formatPrice(FREE_SHIPPING_FROM - cart.payable) }}</strong>
                   do besplatne dostave diljem Hrvatske.
                 </p>
-                <UProgress :model-value="cart.total" :max="FREE_SHIPPING_FROM" size="sm" class="mt-2" />
+                <UProgress :model-value="cart.payable" :max="FREE_SHIPPING_FROM" size="sm" class="mt-2" />
               </template>
             </div>
             <p class="mt-3 text-xs text-muted">

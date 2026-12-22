@@ -22,6 +22,10 @@ function accessFor(path: string, method: string): Access {
   // Catalogue: anyone may read, only admins may change it.
   if (path.startsWith('/api/product') && method !== 'GET') return 'admin'
 
+  // Discount codes: managed by admins; buyers may only check a code they
+  // typed (/api/discount/check) and read the site banner (/api/discount/banner).
+  if (path === '/api/discounts' || path.startsWith('/api/discounts/')) return 'admin'
+
   if (path === '/api/order' || path.startsWith('/api/order/')) {
     // Anyone may place an order and open their own order page (by its id),
     // but the order list and export contain customer data.

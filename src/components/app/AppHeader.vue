@@ -37,6 +37,7 @@ const mobileItems = computed<NavigationMenuItem[]>(() =>
 </script>
 
 <template>
+  <AppDiscountBanner />
   <div class="bg-brand-900 px-4 py-2 text-center text-xs font-medium text-brand-100 sm:text-sm">
     <span class="hidden sm:inline">
       <UIcon name="i-lucide-map-pin" class="me-1 inline size-3.5 align-[-2px]" />

@@ -76,22 +76,44 @@ model Product {
 }
 
 model Order {
-  id            String    @id @default(cuid())
-  orderNumber   Int       @unique @default(autoincrement())
-  list          Json
-  totalPrice    Decimal   @db.Decimal(10, 2)
-  buyerFullname String
-  buyerAddress  String
-  buyerPlace    String
-  buyerZipCode  String
-  buyerCountry  String
-  buyerEmail    String
-  buyerNumber   String?
-  description   String?
-  payment       String
-  shipping      String
-  createdAt     DateTime  @default(now())
-  deletedAt     DateTime?
+  id             String    @id @default(cuid())
+  orderNumber    Int       @unique @default(autoincrement())
+  list           Json
+  totalPrice     Decimal   @db.Decimal(10, 2)
+  buyerFullname  String
+  buyerAddress   String
+  buyerPlace     String
+  buyerZipCode   String
+  buyerCountry   String
+  buyerEmail     String
+  buyerNumber    String?
+  description    String?
+  payment        String
+  shipping       String
+  discountCode   String? // code used at checkout, copied (codes can be deleted)
+  discountAmount Decimal?  @db.Decimal(10, 2) // euros taken off the products
+  createdAt      DateTime  @default(now())
+  deletedAt      DateTime?
+}
+
+/// Webshop discount codes the owner manages in the backoffice: a percentage
+/// off the products (not shipping) of online orders, valid between two dates.
+model DiscountCode {
+  id          String   @id @default(cuid())
+  code        String   @unique // stored upper case
+  percent     Int
+  description String?
+  validFrom   DateTime
+  validTo     DateTime
+  active      Boolean  @default(true)
+  showBanner  Boolean  @default(false) // announced in the strip above the site header
+  minAmount   Decimal? @db.Decimal(10, 2)
+  maxUses     Int?
+  usedCount   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([validFrom, validTo])
 }
 
 // ---------------------------------------------------------------------------

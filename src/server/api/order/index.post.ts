@@ -13,6 +13,7 @@ import {
 } from '~/server/utils/order'
 import { shippingCost } from '~/utils/shipping'
 import { awardPoints, calculateReceiptPoints } from '~/server/utils/club'
+import { discountCart } from '~/server/utils/discount'
 
 // Sessions currently being turned into orders by this server instance, so a
 // double submit does not create the order twice.
@@ -33,7 +34,7 @@ export default defineEventHandler(async event => {
   if (!shipping.allowsCash)
     throw createError({ statusCode: 400, message: 'Pouzeće je moguće samo uz osobno preuzimanje' })
 
-  const lines = await priceCart(body?.items)
+  const { lines, discount } = await discountCart(await priceCart(body?.items), body?.discountCode)
   const shippingPrice = shippingCost(shipping, linesTotal(lines))
   return createOrder({
     buyer,
@@ -41,7 +42,8 @@ export default defineEventHandler(async event => {
     shipping,
     shippingPrice,
     payment: PAYMENT.cash,
-    totalPrice: linesTotal(lines) + shippingPrice
+    totalPrice: linesTotal(lines) + shippingPrice,
+    discount
   })
 })
 
@@ -89,15 +91,34 @@ async function orderFromStripe(sessionId: string) {
       const productId = product?.metadata?.productId
       if (!productId) return [] // shipping line
       const quantity = item.quantity ?? 1
+      const originalPrice = Number(product.metadata?.originalPrice)
       return [{
         id: productId,
         name: product.name,
         price: (item.price?.unit_amount ?? 0) / 100,
         quantity,
         totalPrice: item.amount_total / 100,
-        image: product.images?.[0]
+        image: product.images?.[0],
+        ...(originalPrice > 0 ? { originalPrice } : {})
       }]
     })
+
+    // The discount was checked when the session was created; the buyer has
+    // paid the discounted prices, so the order keeps them even if the code
+    // has expired since.
+    const discountCode = session.metadata?.discountCode
+    const discount = discountCode
+      ? {
+          code: discountCode,
+          amount:
+            Math.round(
+              lines.reduce(
+                (sum, line) => sum + ((line.originalPrice ?? line.price) - line.price) * line.quantity,
+                0
+              ) * 100
+            ) / 100
+        }
+      : null
 
     const order = await createOrder({
       buyer: parseBuyer(session.metadata),
@@ -105,7 +126,8 @@ async function orderFromStripe(sessionId: string) {
       shipping: getShipping(session.metadata?.shipping),
       shippingPrice,
       payment: PAYMENT.card,
-      totalPrice: (session.amount_total ?? 0) / 100
+      totalPrice: (session.amount_total ?? 0) / 100,
+      discount
     })
 
     await stripe.paymentIntents.update(intent.id, {
